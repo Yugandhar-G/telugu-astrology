@@ -11,16 +11,16 @@ import { LocationPicker } from '@/components/LocationPicker';
 import { Button } from '@/components/shared/Button';
 import { Loading } from '@/components/shared/Loading';
 import { TELUGU_LABELS } from '@/lib/constants/telugu-labels';
-import { useAuth } from '@/context/AuthContext';
 import { uploadPDFToDrive, saveChartLocally } from '@/lib/storage';
 import { generateKundaliPDFBlob, generateKundaliPDF } from '@/lib/pdf/generator';
 import { INDIAN_CITIES } from '@/lib/constants/cities';
+import { DriveError } from '@/lib/drive/client';
+import { SessionExpiredNotice } from '@/components/SessionExpiredNotice';
 
 const cityMap = new Map(INDIAN_CITIES.map(c => [c.name.toLowerCase(), c]));
 
 export default function KundaliPage() {
   const { userLocation, timezone } = useApp();
-  const { user } = useAuth();
   const { data, loading, error, generateKundali } = useKundali();
 
   const [name, setName] = useState('');
@@ -63,14 +63,18 @@ export default function KundaliPage() {
   }
 
   const [saving, setSaving] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   async function handleSave() {
-    if (!data || !user) return;
+    // No client auth gate: the server layout already verified the session, and
+    // the upload route checks it again (a 401 shows the log-in-again notice).
+    if (!data) return;
 
     const chartEl = document.getElementById('kundali-chart');
     if (!chartEl) return;
 
     setSaving(true);
+    setSessionExpired(false);
     try {
       const pdfBlob = await generateKundaliPDFBlob(chartEl);
       const filename = `kundali_${data.personName}.pdf`;
@@ -78,6 +82,10 @@ export default function KundaliPage() {
       saveChartLocally(data.personName, { ...data, sankalpam }, 'kundali');
       alert('PDF saved to cloud!');
     } catch (err) {
+      if (err instanceof DriveError && err.sessionExpired) {
+        setSessionExpired(true);
+        return;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       console.error('Save error:', msg);
       alert(`Save failed: ${msg}`);
@@ -203,17 +211,16 @@ export default function KundaliPage() {
 
       {data && (
         <div>
+          {sessionExpired && <SessionExpiredNotice returnTo="/dashboard/kundali" />}
           <div className="mb-4 flex space-x-2">
-            {user && (
-              <Button
-                variant="primary"
-                onClick={handleSave}
-                isLoading={saving}
-                disabled={saving}
-              >
-                {saving ? 'Saving...' : `${TELUGU_LABELS.kundali.save} (Cloud)`}
-              </Button>
-            )}
+            <Button
+              variant="primary"
+              onClick={handleSave}
+              isLoading={saving}
+              disabled={saving}
+            >
+              {saving ? 'Saving...' : `${TELUGU_LABELS.kundali.save} (Cloud)`}
+            </Button>
             <Button
               variant="outline"
               onClick={async () => {

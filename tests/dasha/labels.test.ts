@@ -8,6 +8,7 @@ describe('Telugu labels used by dasha and auth', () => {
     expect(TELUGU_LABELS.auth.notConfigured).toBe(AUTH_MESSAGES.notConfigured.te);
     expect(TELUGU_LABELS.auth.invalidCredentials).toBe(AUTH_MESSAGES.invalidCredentials.te);
     expect(TELUGU_LABELS.auth.tooManyAttempts).toBe(AUTH_MESSAGES.tooManyAttempts.te);
+    expect(TELUGU_LABELS.auth.sessionExpired).toBe(AUTH_MESSAGES.sessionExpired.te);
   });
 
   it('every dasha lord has a Telugu planet name', () => {

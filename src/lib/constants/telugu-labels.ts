@@ -109,6 +109,7 @@ export const TELUGU_LABELS = {
     notConfigured: 'ఈ సర్వర్‌లో లాగిన్ ఇంకా సెటప్ చేయలేదు.',
     invalidCredentials: 'ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పు',
     tooManyAttempts: 'చాలా ఎక్కువ ప్రయత్నాలు. కొద్దిసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.',
+    sessionExpired: 'సెషన్ ముగిసింది. దయచేసి మళ్ళీ లాగిన్ అవ్వండి.',
   },
   common: {
     loading: 'లోడ్ అవుతోంది...',

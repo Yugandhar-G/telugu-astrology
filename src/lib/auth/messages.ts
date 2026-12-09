@@ -10,6 +10,10 @@ export const AUTH_MESSAGES = {
   },
   notConfigured: { te: 'ఈ సర్వర్‌లో లాగిన్ ఇంకా సెటప్ చేయలేదు.', en: 'Login is not configured on this server.' },
   loginFailed: { te: 'లాగిన్ విఫలమైంది', en: 'Login failed' },
+  sessionExpired: {
+    te: 'సెషన్ ముగిసింది. దయచేసి మళ్ళీ లాగిన్ అవ్వండి.',
+    en: 'Session expired - please log in again.',
+  },
 } as const;
 
 /** English message for a failed POST /api/auth/login, by HTTP status (R-SEC-10). */
@@ -43,4 +47,9 @@ export function safeNextPath(next: string | null | undefined): string {
     return DEFAULT_AFTER_LOGIN;
   }
   return next;
+}
+
+/** Login page URL that returns to `path` (a dashboard path) after login. */
+export function loginUrlFor(path: string): string {
+  return `/login?next=${encodeURIComponent(safeNextPath(path))}`;
 }
