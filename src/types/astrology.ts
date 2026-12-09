@@ -1,5 +1,7 @@
 // Astrology-related type definitions
 
+import type { VimshottariResult } from '@/lib/dasha';
+
 export interface PanchangData {
   date: string;
   tithi: string;
@@ -68,15 +70,11 @@ export interface KundaliData {
   sunSign: string;
   isManglik?: boolean;
   nodeType?: string;
-  dashas?: DashaData[];
   sankalpam?: string;
-}
-
-export interface DashaData {
-  type: string;
-  planet: string;
-  startDate: string;
-  endDate: string;
+  /** ISO-8601 UTC birth instant used for the calculation. Optional: charts saved before it existed lack it. */
+  birthUtc?: string;
+  /** Vimshottari dasha (levels 2 from /api/kundali). Optional for the same reason. */
+  dasha?: VimshottariResult;
 }
 
 export interface MatchmakingData {

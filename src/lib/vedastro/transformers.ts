@@ -98,6 +98,7 @@ export function transformKundaliResponse(
     sunSign: response.sunSign || '',
     isManglik: response.isManglik ?? false,
     nodeType: response.nodeType || 'true',
+    ...(response.birthUtc ? { birthUtc: response.birthUtc } : {}),
   };
 }
 

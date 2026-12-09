@@ -1,6 +1,7 @@
 // zod schemas for every src/app/api/** input.
 
 import { z } from 'zod';
+import { dashaKundaliOptionsShape } from './dasha';
 
 /** Supported calendar range (single source; sibling specs may tighten it). */
 export const SUPPORTED_DATE_RANGE = { min: '1800-01-01', max: '2200-12-31' } as const;
@@ -89,7 +90,8 @@ export const kundaliBirthSchema = z.object({
 
 // Unknown keys are stripped (zod default), not rejected.
 export const kundaliRequestSchema = kundaliBirthSchema.extend({
-  /* EXTENSION POINT: dasha options added by the dasha unit (spec-dasha.md) */
+  // Dasha options (spec-dasha.md R-B-8): dashaYearLength, dashaLevels.
+  ...dashaKundaliOptionsShape,
 });
 
 // Stored charts carry extra fields (planets, houses, ...) that the matchmaking

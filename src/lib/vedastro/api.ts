@@ -72,7 +72,7 @@ export async function fetchKundali(
     timezone: resolvedTz,
   });
 
-  return result;
+  return { ...result, birthUtc: date.toISOString() };
 }
 
 export async function fetchMatchmaking(

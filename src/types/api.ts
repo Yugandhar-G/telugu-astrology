@@ -46,6 +46,8 @@ export interface VedAstroKundaliResponse {
   sunSign?: string;
   isManglik?: boolean;
   nodeType?: string;
+  /** ISO-8601 UTC birth instant passed to calculateKundali. */
+  birthUtc?: string;
   [key: string]: any;
 }
 
