@@ -18,10 +18,16 @@
 Create a `.env.local` file in your project root:
 
 ```env
+AUTH_SECRET=<32+ random chars: openssl rand -base64 48>
+AUTH_EMAIL=owner@example.com
+AUTH_PASSWORD_HASH=<output of npm run -s auth:hash>
+# AUTH_PASSWORD=<plaintext fallback, ignored if HASH set>
 BLOB_READ_WRITE_TOKEN=vercel_blob_rw_xxxxx
 ```
 
-That is the only required variable. All astrological calculations (Panchang, Kundali, Matchmaking) run locally via `astronomy-engine` — no external API keys are needed.
+For production, add `AUTH_SECRET`, `AUTH_EMAIL` and `AUTH_PASSWORD_HASH` (or `AUTH_PASSWORD`) yourself under **Project Settings → Environment Variables** for **Production** and **Preview**, then redeploy. `BLOB_READ_WRITE_TOKEN` is provisioned by the Blob store. See README "Authentication" for what each variable does.
+
+The build succeeds without these variables, but at runtime login is disabled ("not configured") and saved charts are unavailable until they are set. No other variables are needed: all astrological calculations (Panchang, Kundali, Matchmaking) run locally via `astronomy-engine`, with no external API keys.
 
 ## Step 3: Deploy to Vercel
 
@@ -38,7 +44,7 @@ That is the only required variable. All astrological calculations (Panchang, Kun
 
 2. Go to [vercel.com](https://vercel.com) and click "New Project"
 3. Import your GitHub repository
-4. The Blob store created in Step 1 will already have provisioned `BLOB_READ_WRITE_TOKEN` — verify it appears under Project Settings → Environment Variables
+4. The Blob store created in Step 1 will already have provisioned `BLOB_READ_WRITE_TOKEN` — verify it appears under Project Settings → Environment Variables, and add the auth variables from Step 2
 5. Click "Deploy"
 
 ### Option B: Via Vercel CLI
@@ -87,9 +93,16 @@ Follow the prompts.
 
 ## Troubleshooting
 
+### Login Errors
+
+- "Login is not configured on this server": set `AUTH_SECRET` (32+ chars), `AUTH_EMAIL` and `AUTH_PASSWORD_HASH` (or `AUTH_PASSWORD`) for the environment you are using (Production / Preview), then redeploy
+- To log out every session, rotate `AUTH_SECRET` and redeploy
+- 429 "Too many attempts": wait up to 15 minutes
+
 ### Save / Upload Errors
 
-- Verify `BLOB_READ_WRITE_TOKEN` is set in Vercel project env vars
+- Verify `BLOB_READ_WRITE_TOKEN` and the auth variables (`AUTH_SECRET`, `AUTH_EMAIL`, `AUTH_PASSWORD_HASH` or `AUTH_PASSWORD`) are set in Vercel project env vars
+- 401 from `/api/drive/*`: the session expired; log in again
 - Check Vercel function logs for `/api/drive/upload-pdf` and `/api/drive/charts`
 - Confirm the generated PDF is under Vercel's 4.5 MB request body limit (PDFs are compressed at scale 1.5 / JPEG q=0.85)
 

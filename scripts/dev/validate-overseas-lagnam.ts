@@ -11,11 +11,11 @@
  * independent UTC reference.
  */
 
-import { calculateKundali } from '../lib/vedic-math';
+import { calculateKundali } from '../../src/lib/vedic-math';
 import {
     getTimezoneFromCoords,
     resolveTimezoneOffset,
-} from '../lib/utils/timezone';
+} from '../../src/lib/utils/timezone';
 
 type Case = {
     label: string;

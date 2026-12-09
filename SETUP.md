@@ -9,7 +9,12 @@
 
 2. **Set Up Environment Variables**
    - Copy `.env.example` to `.env.local`
-   - Fill in your Vercel Blob token (see `.env.example` for instructions)
+   - Set the four auth variables (see README "Authentication"):
+     - `AUTH_SECRET` (32+ chars, e.g. `openssl rand -base64 48`)
+     - `AUTH_EMAIL`
+     - `AUTH_PASSWORD_HASH` (from `npm run -s auth:hash`), or the plaintext fallback `AUTH_PASSWORD`
+   - Fill in your Vercel Blob token `BLOB_READ_WRITE_TOKEN` (see `.env.example` for instructions)
+   - Without the auth variables the app builds and starts, but login shows "not configured"
 
 3. **Add App Icons**
    - Create `public/icons/` directory
@@ -49,6 +54,10 @@ You can use online tools like:
 - [ ] PWA installs on mobile
 
 ## Common Issues
+
+### Login Errors
+- "Login is not configured on this server": `AUTH_SECRET` (32+ chars), `AUTH_EMAIL` and `AUTH_PASSWORD_HASH` or `AUTH_PASSWORD` must all be set; restart `npm run dev` after editing `.env.local`
+- "Too many attempts": wait 15 minutes, or restart the dev server
 
 ### Save / Upload Errors
 - Verify `BLOB_READ_WRITE_TOKEN` is set in `.env.local` (and in Vercel project env vars for production)

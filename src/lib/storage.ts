@@ -43,7 +43,22 @@ export async function uploadPDFToDrive(
     method: 'POST',
     body: formData,
   });
-  const json = await res.json();
-  if (!json.success) throw new Error(json.error || 'Failed to upload PDF');
+  // The platform can answer with a non-JSON body (e.g. its own 413 page).
+  let json: { success?: boolean; error?: string; data?: { url?: string } } | null = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  if (!res.ok || !json?.success || !json.data?.url) {
+    throw new Error(json?.error || uploadErrorForStatus(res.status));
+  }
   return json.data.url;
+}
+
+function uploadErrorForStatus(status: number): string {
+  if (status === 401) return 'Please log in again to save PDFs';
+  if (status === 413) return 'PDF too large (max 4 MB)';
+  if (status === 503) return 'Storage is not configured';
+  return `Failed to upload PDF (HTTP ${status})`;
 }

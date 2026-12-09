@@ -1,15 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { AUTH_MESSAGES, safeNextPath, teluguFor } from '@/lib/auth/messages';
 import { Button } from '@/components/shared/Button';
 import { TELUGU_LABELS } from '@/lib/constants/telugu-labels';
 import { TeluguText } from '@/components/shared/TeluguText';
 
 export default function LoginPage() {
-  const router = useRouter();
-  const { signIn } = useAuth();
+  const { signIn, configured, loading: sessionLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -22,10 +21,11 @@ export default function LoginPage() {
 
     try {
       await signIn(email, password);
-      router.push('/dashboard/panchang');
+      // Read ?next= here (not useSearchParams) so the page needs no Suspense boundary.
+      const next = new URLSearchParams(window.location.search).get('next');
+      window.location.assign(safeNextPath(next));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
-    } finally {
+      setError(err instanceof Error ? err.message : AUTH_MESSAGES.loginFailed.en);
       setLoading(false);
     }
   }
@@ -38,9 +38,22 @@ export default function LoginPage() {
         </h2>
       </div>
       <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+        {!sessionLoading && !configured && (
+          <div role="alert" className="bg-yellow-50 border border-yellow-300 text-yellow-800 px-4 py-3 rounded">
+            <p>
+              <TeluguText>{AUTH_MESSAGES.notConfigured.te}</TeluguText>
+            </p>
+            <p className="text-sm">{AUTH_MESSAGES.notConfigured.en}</p>
+          </div>
+        )}
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-            {error}
+          <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+            {teluguFor(error) && (
+              <p>
+                <TeluguText>{teluguFor(error)}</TeluguText>
+              </p>
+            )}
+            <p className="text-sm">{error}</p>
           </div>
         )}
         <div className="rounded-md shadow-sm -space-y-px">
