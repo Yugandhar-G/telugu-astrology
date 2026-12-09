@@ -1,4 +1,9 @@
 // In-memory login throttle (fixed window per key).
+// The route calls attempt() BEFORE the (async, slow) password check. attempt()
+// is synchronous, so check-and-increment is atomic within the process and a
+// parallel burst cannot slip past the limit while earlier requests are still
+// inside scrypt. A successful login calls reset(); a failed one needs no
+// further call because its attempt is already counted.
 // Limits, stated honestly: state is per serverless instance, resets on cold
 // start, is not shared across instances, and can be bypassed by rotating IPs.
 // The scrypt cost and a strong password are the real defence.
@@ -13,6 +18,8 @@ interface Entry {
 }
 
 export interface LoginLimiter {
+  /** Atomically checks the limit and, if allowed, counts one attempt. */
+  attempt(key: string): { allowed: boolean; retryAfterSec: number };
   check(key: string): { allowed: boolean; retryAfterSec: number };
   fail(key: string): void;
   reset(key: string): void;
@@ -38,27 +45,39 @@ export function createLoginLimiter(
     return entry;
   }
 
+  function check(key: string, t: number): { allowed: boolean; retryAfterSec: number } {
+    const entry = live(key, t);
+    if (!entry || entry.failures < max) return { allowed: true, retryAfterSec: 0 };
+    const retryAfterSec = Math.max(1, Math.ceil((entry.windowStart + windowMs - t) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+
+  function count(key: string, t: number): void {
+    const entry = live(key, t);
+    if (entry) {
+      entry.failures += 1;
+      return;
+    }
+    entries.set(key, { failures: 1, windowStart: t });
+    while (entries.size > maxKeys) {
+      const oldest = entries.keys().next().value;
+      if (oldest === undefined) break;
+      entries.delete(oldest);
+    }
+  }
+
   return {
-    check(key) {
+    attempt(key) {
       const t = now();
-      const entry = live(key, t);
-      if (!entry || entry.failures < max) return { allowed: true, retryAfterSec: 0 };
-      const retryAfterSec = Math.max(1, Math.ceil((entry.windowStart + windowMs - t) / 1000));
-      return { allowed: false, retryAfterSec };
+      const gate = check(key, t);
+      if (gate.allowed) count(key, t);
+      return gate;
+    },
+    check(key) {
+      return check(key, now());
     },
     fail(key) {
-      const t = now();
-      const entry = live(key, t);
-      if (entry) {
-        entry.failures += 1;
-        return;
-      }
-      entries.set(key, { failures: 1, windowStart: t });
-      while (entries.size > maxKeys) {
-        const oldest = entries.keys().next().value;
-        if (oldest === undefined) break;
-        entries.delete(oldest);
-      }
+      count(key, now());
     },
     reset(key) {
       entries.delete(key);

@@ -347,8 +347,11 @@ after the login check.
 
 ### Login throttling (limits)
 
-After 5 failed logins from one IP within 15 minutes, login returns 429 with
-`Retry-After` until the window ends. The counter is in memory per serverless
+Each login attempt is counted per IP before the password is checked, so
+parallel requests cannot slip past the limit. After 5 attempts from one IP
+within 15 minutes, further logins (even with the right password) return 429 with
+`Retry-After` until the window ends; a successful login clears the counter. The
+counter is in memory per serverless
 instance: it resets on cold start, is not shared between instances, and can be
 bypassed by rotating IPs. The real defence is a strong password and the scrypt
 hash cost.
@@ -385,7 +388,7 @@ hash cost.
 - [x] **HTTPS**: Vercel auto-enables SSL
 - [x] **Authentication**: Server-side login, signed `HttpOnly` session cookie, middleware + route checks
 - [x] **Input Validation**: zod schemas on every `/api` route; PDF uploads checked for type, magic bytes and size
-- [x] **Login throttling**: 5 failures / 15 min per IP, in memory per instance (see limits above)
+- [x] **Login throttling**: 5 attempts / 15 min per IP (counted before the password check, cleared on success), in memory per instance (see limits above)
 - [ ] **Rate Limiting**: Calculator APIs are not rate limited
 - [ ] **GDPR**: Implement data deletion & privacy policy
 

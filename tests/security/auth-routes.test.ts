@@ -64,6 +64,37 @@ describe('POST /api/auth/login', () => {
     expect(await first.json()).toEqual({ success: false, error: 'Invalid email or password' });
   });
 
+  it('counts concurrent wrong-password attempts before the slow hash check (at most 5 non-429 per window)', async () => {
+    // Regression for review round 1 MAJOR-1: check() then an awaited scrypt then fail()
+    // let a parallel burst through (observed 30 x 401, 0 x 429 against the built app).
+    configuredEnv({ AUTH_PASSWORD: '', AUTH_PASSWORD_HASH: await hashPassword(PASSWORD, { N: 1024 }) });
+    const ip = freshIp();
+    const results = await Promise.all(
+      Array.from({ length: 12 }, () => login(loginRequest({ email: EMAIL, password: 'wrong' }, { 'x-forwarded-for': ip })))
+    );
+    const statuses = results.map((r) => r.status);
+    expect(statuses.filter((s) => s !== 429).length).toBeLessThanOrEqual(5);
+    expect(statuses.filter((s) => s === 401).length).toBe(5);
+    expect(statuses.filter((s) => s === 429).length).toBe(7);
+    // The window is spent, so even the correct password is refused until it ends.
+    const after = await login(loginRequest({ email: EMAIL, password: PASSWORD }, { 'x-forwarded-for': ip }));
+    expect(after.status).toBe(429);
+  });
+
+  it('a successful login clears the attempts counted for that IP', async () => {
+    configuredEnv();
+    const ip = freshIp();
+    for (let i = 0; i < 4; i++) {
+      expect((await login(loginRequest({ email: EMAIL, password: 'wrong' }, { 'x-forwarded-for': ip }))).status).toBe(401);
+    }
+    expect((await login(loginRequest({ email: EMAIL, password: PASSWORD }, { 'x-forwarded-for': ip }))).status).toBe(200);
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      statuses.push((await login(loginRequest({ email: EMAIL, password: 'wrong' }, { 'x-forwarded-for': ip }))).status);
+    }
+    expect(statuses).toEqual([401, 401, 401, 401, 401, 429]);
+  });
+
   it('rejects a cross-origin request with 403', async () => {
     configuredEnv();
     const res = await login(loginRequest({ email: EMAIL, password: PASSWORD }, { origin: 'https://evil.example' }));

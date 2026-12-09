@@ -23,7 +23,9 @@ export async function POST(req: NextRequest) {
   }
 
   const key = clientIpKey(req);
-  const gate = loginLimiter.check(key);
+  // Count the attempt before the slow password check so concurrent requests
+  // cannot all pass the gate; a success below clears the counter.
+  const gate = loginLimiter.attempt(key);
   if (!gate.allowed) {
     const res = jsonError(429, 'Too many attempts. Try again later.');
     res.headers.set('Retry-After', String(gate.retryAfterSec));
@@ -38,7 +40,6 @@ export async function POST(req: NextRequest) {
     return jsonError(500, 'Login failed');
   }
   if (!valid) {
-    loginLimiter.fail(key);
     return jsonError(401, 'Invalid email or password');
   }
 

@@ -38,4 +38,16 @@ describe('login limiter', () => {
     // key-0 was the oldest entry, so it was evicted and is no longer blocked.
     expect(limiter.check('key-0').allowed).toBe(true);
   });
+
+  it('attempt() checks and counts in one step: the 6th call in a window is refused', () => {
+    let t = 0;
+    const limiter = createLoginLimiter({ now: () => t });
+    const gates = Array.from({ length: 7 }, () => limiter.attempt('ip'));
+    expect(gates.map((g) => g.allowed)).toEqual([true, true, true, true, true, false, false]);
+    expect(gates[5].retryAfterSec).toBe(900);
+    t += 15 * 60 * 1000;
+    expect(limiter.attempt('ip').allowed).toBe(true);
+    limiter.reset('ip');
+    expect(limiter.size()).toBe(0);
+  });
 });
