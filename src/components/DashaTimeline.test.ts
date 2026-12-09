@@ -45,7 +45,7 @@ describe('DashaTimeline (static render)', () => {
     expect(options).toHaveLength(4);
     expect(options[0]).toContain('value="julian"');
     expect(options[0]).toContain('selected=""');
-    expect(options[0]).toContain('సాధారణ సంవత్సరం (365.25 రోజులు) – Julian year, 365.25 days (default)');
+    expect(options[0]).toContain('జూలియన్ సంవత్సరం (365.25 రోజులు) – Julian year, 365.25 days (default)');
     expect(options[3]).toContain('సావన సంవత్సరం (360 రోజులు) – Savana year, 360 days');
   });
 
