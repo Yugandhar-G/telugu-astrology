@@ -27,3 +27,13 @@ export function siderealSunLongitude(time: Astronomy.AstroTime): number {
 export function siderealMoonLongitude(time: Astronomy.AstroTime): number {
   return siderealLongitude(Astronomy.Body.Moon, time);
 }
+
+/**
+ * Moon minus Sun ecliptic longitude in degrees [0, 360) (tithi angle). The ayanamsa cancels, so
+ * this is the same for tropical and sidereal longitudes.
+ */
+export function moonSunElongation(time: Astronomy.AstroTime): number {
+  return normalizeDegrees(
+    tropicalLongitude(Astronomy.Body.Moon, time) - tropicalLongitude(Astronomy.Body.Sun, time),
+  );
+}

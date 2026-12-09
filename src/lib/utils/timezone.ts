@@ -238,3 +238,33 @@ export function localDateString(instant: Date, tz: string | undefined): string {
     const pad = (n: number, width = 2) => String(n).padStart(width, '0');
     return `${year < 0 ? '-' : ''}${pad(Math.abs(year), 4)}-${pad(local.getUTCMonth() + 1)}-${pad(local.getUTCDate())}`;
 }
+
+/** Civil date `ymd` ('YYYY-MM-DD') plus `days` calendar days (negative to go back). */
+export function addCivilDays(ymd: string, days: number): string {
+    const { year, month, day } = parseYmd(ymd);
+    const d = new Date(utcMs(year, month, day + days, 0, 0, 0));
+    const pad = (n: number, width = 2) => String(n).padStart(width, '0');
+    return `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
+/** Weekday of the civil date `ymd`, 0 = Sunday ... 6 = Saturday (independent of any zone). */
+export function civilWeekday(ymd: string): number {
+    const { year, month, day } = parseYmd(ymd);
+    return new Date(utcMs(year, month, day, 0, 0, 0)).getUTCDay();
+}
+
+const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Local wall-clock time of `instant` in `tz` as 'h:mm a' (e.g. '6:34 AM'; seconds are truncated,
+ * like date-fns 'h:mm a'). With `withDate` the civil date is appended: '8:46 AM, 10 Dec'.
+ * Accepts every zone form localWallTimeToUtc accepts (IANA, '±HH:MM', abbreviations).
+ */
+export function formatWallClock(instant: Date, tz: string | undefined, withDate = false): string {
+    const ms = instant.getTime();
+    const local = new Date(Math.floor((ms + offsetMsAt(resolveZone(tz), ms)) / 60_000) * 60_000);
+    const hours = local.getUTCHours();
+    const minutes = String(local.getUTCMinutes()).padStart(2, '0');
+    const clock = `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'AM' : 'PM'}`;
+    return withDate ? `${clock}, ${local.getUTCDate()} ${MONTH_ABBR[local.getUTCMonth()]}` : clock;
+}

@@ -31,7 +31,7 @@ describe('kalam tables (A5)', () => {
     expect(() => kalamWindow(rise, set, 8)).toThrow(RangeError);
   });
 
-  // End to end: calculatePanchang at local noon. Sunrise/sunset recomputed here with the same
+  // End to end: calculatePanchang for the civil date. Sunrise/sunset recomputed here with the same
   // astronomy-engine search the app uses; what is under test is which eighth is chosen.
   function expectedWindow(ymd: string, segment: number) {
     const observer = new Astronomy.Observer(HYDERABAD.latitude, HYDERABAD.longitude, 0);
@@ -44,7 +44,7 @@ describe('kalam tables (A5)', () => {
   }
 
   it('Friday 2026-12-11 Hyderabad: gulika is the 2nd part (segment 1)', () => {
-    const p = calculatePanchang(new Date('2026-12-11T06:30:00Z'), HYDERABAD);
+    const p = calculatePanchang('2026-12-11', HYDERABAD);
     expect(p.vara).toBe('Friday');
     expect(p.gulikaKalam).toEqual(expectedWindow('2026-12-11', 1));
     expect(p.rahuKalam).toEqual(expectedWindow('2026-12-11', 3));
@@ -52,7 +52,7 @@ describe('kalam tables (A5)', () => {
   });
 
   it('Saturday 2026-12-12 Hyderabad: gulika is the 1st part (segment 0)', () => {
-    const p = calculatePanchang(new Date('2026-12-12T06:30:00Z'), HYDERABAD);
+    const p = calculatePanchang('2026-12-12', HYDERABAD);
     expect(p.vara).toBe('Saturday');
     expect(p.gulikaKalam).toEqual(expectedWindow('2026-12-12', 0));
     expect(p.gulikaKalam.start).toBe(p.sunrise);

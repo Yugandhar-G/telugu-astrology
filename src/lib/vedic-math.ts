@@ -1,14 +1,11 @@
 
 import * as Astronomy from 'astronomy-engine';
-import { formatInTimeZone } from 'date-fns-tz';
-import { resolveTimezoneOffset } from './utils/timezone';
 import { normalizeDegrees as normalize } from './astro/angles';
 import { lahiriAyanamsaTrue } from './astro/ayanamsa';
-import { GULIKA_SEGMENT, kalamWindow, RAHU_SEGMENT, YAMAGANDA_SEGMENT } from './astro/kalam';
 import { taraScore, varnaScore } from './astro/matchmaking';
 import { meanNodeLongitude, trueNodeLongitude } from './astro/node';
-import { KARANAS, NAKSHATRAS, TITHIS, YOGAS } from './astro/names';
-import { siderealMoonLongitude, siderealSunLongitude, tropicalLongitude } from './astro/positions';
+import { NAKSHATRAS } from './astro/names';
+import { tropicalLongitude } from './astro/positions';
 
 export interface Location {
     latitude: number;
@@ -61,146 +58,9 @@ function getNakshatra(lon: number): { name: string; lord: string; padam: number 
 
 // ======================== PANCHANG ========================
 
-export function calculatePanchang(date: Date, location: Location) {
-    const time = Astronomy.MakeTime(date);
-    const tzOffset = resolveTimezoneOffset(location.timezone);
-
-    const sunLon = siderealSunLongitude(time);
-    const moonLon = siderealMoonLongitude(time);
-
-    // Tithi: (Moon - Sun) / 12°
-    const diff = normalize(moonLon - sunLon);
-    const tithiIndex = Math.floor(diff / 12);
-    const paksha = tithiIndex < 15 ? "Shukla" : "Krishna";
-
-    // Nakshatra: Moon / 13.333°
-    const nakshatraIndex = Math.floor(moonLon / (360 / 27));
-
-    // Yoga: (Sun + Moon) / 13.333°
-    const yogaIndex = Math.floor(normalize(sunLon + moonLon) / (360 / 27));
-
-    // Karana: half-tithi (6°)
-    const karanaIndexFull = Math.floor(diff / 6);
-    let karanaName = "";
-    if (karanaIndexFull === 0) karanaName = "Kimstughna";
-    else if (karanaIndexFull === 57) karanaName = "Shakuni";
-    else if (karanaIndexFull === 58) karanaName = "Chatushpada";
-    else if (karanaIndexFull === 59) karanaName = "Naga";
-    else karanaName = KARANAS[(karanaIndexFull - 1) % 7];
-
-    // Vara (weekday) in local timezone
-    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const localDate = new Date(date.getTime() + (tzOffset * 60 * 60 * 1000));
-    const vara = days[localDate.getUTCDay()];
-
-    // Masa (lunar month based on solar month)
-    const solarMonthIndex = Math.floor(sunLon / 30);
-    const TELUGU_MASAS = [
-      "మేష మాసం", "వృషభ మాసం", "మిథున మాసం", "కర్కాటక మాసం",
-      "సింహ మాసం", "కన్యా మాసం", "తులా మాసం", "వృశ్చిక మాసం",
-      "ధనుస్సు మాసం", "మకర మాసం", "కుంభ మాసం", "మీన మాసం"
-    ];
-    const CHANDRAMANA_MASAS = [
-      "చైత్రం", "వైశాఖం", "జ్యేష్ఠం", "ఆషాఢం",
-      "శ్రావణం", "భాద్రపదం", "ఆశ్వయుజం", "కార్తీకం",
-      "మార్గశిరం", "పుష్యం", "మాఘం", "ఫాల్గుణం"
-    ];
-    const chandramanaIndex = (solarMonthIndex + 0) % 12;
-
-    // Samvatsara (60-year cycle)
-    const SAMVATSARAS = [
-      "ప్రభవ", "విభవ", "శుక్ల", "ప్రమోదూత", "ప్రజోత్పత్తి",
-      "ఆంగీరస", "శ్రీముఖ", "భావ", "యువ", "ధాతు",
-      "ఈశ్వర", "బహుధాన్య", "ప్రమాధి", "విక్రమ", "వృష",
-      "చిత్రభాను", "స్వభాను", "తారణ", "పార్ధివ", "వ్యయ",
-      "సర్వజిత్", "సర్వధారి", "విరోధి", "వికృతి", "ఖర",
-      "నందన", "విజయ", "జయ", "మన్మథ", "దుర్ముఖి",
-      "హేవిళంబి", "విళంబి", "వికారి", "శార్వరి", "ప్లవ",
-      "శుభకృత్", "శోభకృత్", "క్రోధి", "విశ్వావసు", "పరాభవ",
-      "ప్లవంగ", "కీలక", "సౌమ్య", "సాధారణ", "విరోధికృత్",
-      "పరీధావి", "ప్రమాదీచ", "ఆనంద", "రాక్షస", "నల",
-      "పింగళ", "కాళయుక్తి", "సిద్ధార్థి", "రౌద్రి", "దుర్మతి",
-      "దుందుభి", "రుధిరోద్గారి", "రక్తాక్షి", "క్రోధన", "అక్షయ"
-    ];
-    const gregYear = localDate.getUTCFullYear();
-    const samvatsaraIndex = ((gregYear - 1987 + 3) % 60 + 60) % 60;
-    const samvatsara = SAMVATSARAS[samvatsaraIndex];
-
-    // Sunrise / Sunset
-    const observer = new Astronomy.Observer(location.latitude, location.longitude, 0);
-    const year = localDate.getUTCFullYear();
-    const month = localDate.getUTCMonth();
-    const day = localDate.getUTCDate();
-    const midnightLocal = new Date(Date.UTC(year, month, day, 0, 0, 0));
-    const dateMidnight = new Date(midnightLocal.getTime() - (tzOffset * 60 * 60 * 1000));
-
-    const sunriseInfo = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, dateMidnight, 1);
-    const sunsetInfo = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, dateMidnight, 1);
-
-    const tz = location.timezone || 'Asia/Kolkata';
-    const formatTime = (dateObj: Date | null): string => {
-        if (!dateObj) return "--:--";
-        try {
-            return formatInTimeZone(dateObj, tz, 'h:mm a');
-        } catch {
-            const localMs = dateObj.getTime() + (tzOffset * 60 * 60 * 1000);
-            const localDt = new Date(localMs);
-            let hours = localDt.getUTCHours();
-            const minutes = localDt.getUTCMinutes();
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            hours = hours % 12 || 12;
-            return `${hours}:${minutes < 10 ? '0' + minutes : minutes} ${ampm}`;
-        }
-    };
-
-    const sunriseTime = sunriseInfo?.date ?? null;
-    const sunsetTime = sunsetInfo?.date ?? null;
-
-    // Kalams
-    let rahuKalam = { start: "--:--", end: "--:--" };
-    let yamagandam = { start: "--:--", end: "--:--" };
-    let gulikaKalam = { start: "--:--", end: "--:--" };
-    let abhijitMuhurtham = { start: "--:--", end: "--:--" };
-
-    if (sunriseTime && sunsetTime) {
-        const dayMs = sunsetTime.getTime() - sunriseTime.getTime();
-
-        const getKalamTime = (part: number) => {
-            const window = kalamWindow(sunriseTime, sunsetTime, part);
-            return { start: formatTime(window.start), end: formatTime(window.end) };
-        };
-
-        const weekday = localDate.getUTCDay();
-        rahuKalam = getKalamTime(RAHU_SEGMENT[weekday]);
-        yamagandam = getKalamTime(YAMAGANDA_SEGMENT[weekday]);
-        gulikaKalam = getKalamTime(GULIKA_SEGMENT[weekday]);
-
-        // Abhijit Muhurtham: midday ± 24 minutes
-        const midDay = sunriseTime.getTime() + (dayMs / 2);
-        abhijitMuhurtham = {
-            start: formatTime(new Date(midDay - (24 * 60 * 1000))),
-            end: formatTime(new Date(midDay + (24 * 60 * 1000))),
-        };
-    }
-
-    return {
-        tithi: `${paksha} ${TITHIS[tithiIndex]}`,
-        nakshatra: NAKSHATRAS[nakshatraIndex],
-        yoga: YOGAS[yogaIndex],
-        karana: karanaName,
-        vara,
-        masa: CHANDRAMANA_MASAS[chandramanaIndex],
-        teluguMasa: TELUGU_MASAS[solarMonthIndex],
-        samvatsara,
-        paksha,
-        sunrise: formatTime(sunriseTime),
-        sunset: formatTime(sunsetTime),
-        rahuKalam,
-        yamagandam,
-        gulikaKalam,
-        abhijitMuhurtham,
-    };
-}
+// Sunrise-based panchang with end times, amanta masa and Ugadi samvatsara: see astro/panchang.ts.
+export { calculatePanchang } from './astro/panchang';
+export type { PanchangPlace, PanchangResult } from './astro/panchang';
 
 // ======================== KUNDALI ========================
 

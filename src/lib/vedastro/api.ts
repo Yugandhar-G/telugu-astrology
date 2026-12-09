@@ -28,32 +28,12 @@ export async function fetchPanchang(
 ): Promise<VedAstroPanchangResponse> {
   // Always derive timezone from coordinates so the calculation is correct
   // for any location worldwide, regardless of what the client passed.
-  // Evaluated at local noon (12:00 wall time).
-  const { date, tz: resolvedTz } = wallTimeToUtc(request.date, '12:00', request.latitude, request.longitude);
-
-  const result = calculatePanchang(date, {
+  // The library evaluates the civil date at the place's local sunrise.
+  return calculatePanchang(request.date, {
     latitude: request.latitude,
     longitude: request.longitude,
-    timezone: resolvedTz,
+    timezone: getTimezoneFromCoords(request.latitude, request.longitude),
   });
-
-  return {
-    tithi: result.tithi,
-    nakshatra: result.nakshatra,
-    yoga: result.yoga,
-    karana: result.karana,
-    vara: result.vara,
-    masa: result.masa,
-    teluguMasa: result.teluguMasa,
-    samvatsara: result.samvatsara,
-    paksha: result.paksha,
-    sunrise: result.sunrise,
-    sunset: result.sunset,
-    rahuKalam: result.rahuKalam,
-    yamagandam: result.yamagandam,
-    gulikaKalam: result.gulikaKalam,
-    abhijitMuhurtham: result.abhijitMuhurtham,
-  };
 }
 
 export async function fetchKundali(

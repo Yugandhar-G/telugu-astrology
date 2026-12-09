@@ -107,6 +107,84 @@ telugu-astrology-app/
 
 ---
 
+## 📅 Panchang & calendar
+
+The panchang is calculated locally (`src/lib/astro/`, pure modules with no React/Next imports)
+for a civil date at a place: `GET /api/panchang?date=YYYY-MM-DD&lat=..&lng=..`. The time zone
+comes from the coordinates, and all local times in the response are in that zone.
+
+### Sunrise convention
+- A panchang day runs from local sunrise to the next local sunrise. Tithi, nakshatra, yoga,
+  karana and paksha are the values in force **at sunrise** (they used to be read at local noon).
+- Sunrise and sunset are when the upper limb of the Sun touches the horizon, with standard
+  refraction and the observer at sea level. This is the Swiss Ephemeris `rise_trans` default.
+  It is not the "Hindu rising" variant (disc centre, no refraction), which is about 4 minutes
+  later in Hyderabad. Our times agree with Swiss Ephemeris to about 5 s.
+- The search starts at local midnight of the requested date. When the Sun does not rise that
+  day (polar night or day), the values are read at 06:00 local time, `sunriseFallback` is `true`,
+  and sunrise, sunset, the kalams and Abhijit are `--:--`.
+- `vara` is the weekday of the requested civil date. It no longer depends on the server's clock.
+- Rahu kalam, Yamagandam and Gulika are eighths of that day's sunrise-to-sunset span. Abhijit
+  muhurtham is the 8th of the 15 daytime muhurtas: sunrise + 7/15 to 8/15 of the daytime. It is
+  shown on every weekday.
+
+### End times
+- `tithiSegments`, `nakshatraSegments`, `yogaSegments` and `karanaSegments` list every element
+  from sunrise until the first change at or after the next sunrise. Each entry is
+  `{ index, name, endsAt (UTC ISO), endsAtLocal }`.
+- `endsAtLocal` is `h:mm a`, with the date added when the end falls on another civil day, for
+  example `8:46 AM, 10 Dec`. Seconds are dropped, not rounded.
+- A single tithi segment means the tithi runs past the next sunrise (vriddhi). Three segments
+  mean a tithi starts and ends between two sunrises (kshaya).
+- End times come from a root search on the Moon/Sun angles (0.05-day steps, then bisection to
+  0.5 s). They agree with Swiss Ephemeris to about 6 s.
+- The PanchangCard shows each element as "<name> <time> వరకు" and then "తర్వాత <next name> ...".
+
+### Amanta masa, adhika and kshaya
+- Lunar months run from new moon to new moon (amanta). New moons come from astronomy-engine and
+  are then refined by bisection on the Moon-Sun elongation.
+- The month is named from the sidereal (Lahiri) sign of the Sun at the starting new moon: sign
+  + 1, with 0 = Chaitra (Sun in Meena at the new moon gives Chaitra).
+- **Adhika** (అధిక): no sankranti between the two new moons, so the Sun is in the same sign at
+  both. The month after it has the same name and is shown as **నిజ** (nija). Examples: adhika
+  Shravana 2023 and adhika Jyeshtha 2026.
+- **Kshaya** (క్షయ): two sankrantis in one lunar month. The month takes the first name and absorbs
+  the second, and is shown as e.g. `పుష్యం-మాఘం (క్షయ)` (January 1983). `kshayaMasa` names the
+  absorbed month. Traditions differ on which of the two is called kshaya. Only the month
+  boundaries and Sun signs come from the reference, and the label is a convention.
+- A month's first civil day is the day of the first sunrise after the new moon, if Shukla
+  Pratipada is still running at that sunrise. Otherwise it is the day before. Month boundaries
+  therefore depend on the place.
+- `teluguMasa` (సౌర మాసం) is a separate value: the Sun's sidereal sign at sunrise.
+
+### Samvatsara at Ugadi
+- The 60-year samvatsara changes at **Ugadi**, the first civil day of nija Chaitra. It does not
+  change on 1 January. For example, Hyderabad 2026-03-18 is Phalguna, విశ్వావసు, and
+  2026-03-19 (Ugadi) is Chaitra, పరాభవ.
+- In years with an adhika Chaitra (1945, 1964, 2029, 2048, 2067, 2086), Ugadi is the start of the
+  second (nija) Chaitra.
+- The index is (lunar year - 1987) mod 60, with 0 = ప్రభవ (Prabhava).
+
+### Reference data
+The tests compare against Swiss Ephemeris 2.10.03 values (pyswisseph, Moshier ephemeris, Lahiri)
+in `tests/fixtures/swisseph-reference.json`. The fixture is produced by `scripts/dev/gen_reference.py`,
+which runs outside the repo. Swiss Ephemeris is not a dependency.
+
+Astronomy-engine's Delta-T for 2026 is 75.3 s and Swiss Ephemeris uses 68.8 s. That puts our Moon
+about 2-4" ahead, so new-moon instants differ by up to about 11 s. This is far below the
+1-minute display precision.
+
+### Time zones
+Birth and panchang times are local wall-clock times at the given place. The IANA zone comes from the coordinates (tz-lookup), and the offset in force at that moment comes from the runtime's tz database (Intl), including historic and DST offsets. Wall times that fall in a DST transition are resolved the way Python's zoneinfo (fold=0) and Temporal's `'compatible'` mode do:
+- **Gap** (clocks jump forward, the time does not exist): the time is read with the offset in force before the change, so it lands after the jump by the gap length. Example: New York 2024-03-10 02:30 = 07:30 UTC (03:30 EDT).
+- **Overlap** (clocks fall back, the time happens twice): the earlier occurrence (the pre-change, usually daylight-saving offset) is used. Example: London 2005-10-30 01:30 = 00:30 UTC (01:30 BST).
+Fixed offsets such as `+05:30` or `IST` never change. An unknown zone name falls back to Asia/Kolkata.
+
+### Ayanamsa
+Sidereal positions use the Lahiri (Chitrapaksha) ayanamsa as defined by Swiss Ephemeris `SE_SIDM_LAHIRI`: its value at JD 2435553.5 (1956-03-21) carried forward with the IAU 2006 precession. They agree with Swiss Ephemeris to about 0.15" (1900-2100). The "Lahiri ayanamsa" value is the mean one (no nutation, like `swe_get_ayanamsa_ut`). True-of-date longitudes subtract the mean value plus nutation in longitude, as Swiss Ephemeris does. Rahu/Ketu "true" is the osculating lunar node (Swiss Ephemeris `TRUE_NODE`, about 1' agreement). The Swiss Ephemeris reference values in `tests/fixtures/` come from `scripts/dev/gen_reference.py`, run outside the repo. Swiss Ephemeris is not a dependency.
+
+---
+
 ## 🪐 Vimshottari dasha
 
 The Kundali page shows a Vimshottari dasha timeline (వింశోత్తరి దశ) under the
