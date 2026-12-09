@@ -33,7 +33,7 @@ export default function SavedChartsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/drive/charts');
+      const res = await fetch('/api/drive/charts', { cache: 'no-store' });
       const json = await res.json();
       if (!json.success) throw new Error(json.error);
       setPdfs(json.data);
@@ -59,7 +59,7 @@ export default function SavedChartsPage() {
       const res = await fetch('/api/drive/charts', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: pdf.url }),
+        body: JSON.stringify({ pathname: pdf.pathname }),
       });
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'Delete failed');
