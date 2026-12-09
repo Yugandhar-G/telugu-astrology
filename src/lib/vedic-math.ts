@@ -5,6 +5,7 @@ import { resolveTimezoneOffset } from './utils/timezone';
 import { normalizeDegrees as normalize } from './astro/angles';
 import { lahiriAyanamsaTrue } from './astro/ayanamsa';
 import { GULIKA_SEGMENT, kalamWindow, RAHU_SEGMENT, YAMAGANDA_SEGMENT } from './astro/kalam';
+import { taraScore, varnaScore } from './astro/matchmaking';
 import { meanNodeLongitude, trueNodeLongitude } from './astro/node';
 import { siderealMoonLongitude, siderealSunLongitude, tropicalLongitude } from './astro/positions';
 
@@ -354,11 +355,6 @@ export function calculateKundali(date: Date, location: Location, nodeType: NodeT
 
 // ======================== ASHTA KOOTA MATCHMAKING ========================
 
-// Varna for each nakshatra (0=Brahmin, 1=Kshatriya, 2=Vaishya, 3=Shudra)
-const NAKSHATRA_VARNA = [
-    1, 3, 0, 3, 2, 3, 0, 1, 3, 3, 0, 1, 2, 2, 3, 0, 3, 2, 3, 0, 1, 2, 3, 3, 0, 1, 2
-];
-
 // Vashya: 0=Chatushpada, 1=Manava, 2=Jalachara, 3=Vanachara, 4=Keeta
 const SIGN_VASHYA = [3, 0, 1, 2, 3, 1, 1, 4, 0, 0, 1, 2];
 
@@ -435,10 +431,6 @@ export interface MatchmakingResult {
     recommendation: string;
 }
 
-function calculateVarna(brideNak: number, groomNak: number): number {
-    return NAKSHATRA_VARNA[groomNak] <= NAKSHATRA_VARNA[brideNak] ? 1 : 0;
-}
-
 function calculateVashya(brideSign: number, groomSign: number): number {
     const bv = SIGN_VASHYA[brideSign];
     const gv = SIGN_VASHYA[groomSign];
@@ -446,12 +438,6 @@ function calculateVashya(brideSign: number, groomSign: number): number {
     if (bv === 1 || gv === 1) return 1;
     if ((bv === 0 && gv === 3) || (bv === 3 && gv === 0)) return 1;
     return 0;
-}
-
-function calculateTara(brideNak: number, groomNak: number): number {
-    const diff = ((groomNak - brideNak) % 27 + 27) % 27;
-    const tara = (diff % 9) + 1;
-    return [1, 2, 4, 6, 8, 9].includes(tara) ? 3 : 0;
 }
 
 function calculateYoni(brideNak: number, groomNak: number): number {
@@ -491,9 +477,9 @@ export function calculateMatchmaking(
     const groom_sign = Math.floor(normalize(person2MoonLongitude) / 30);
 
     const scores = {
-        varna: calculateVarna(bride_nak, groom_nak),
+        varna: varnaScore(bride_sign, groom_sign),
         vashya: calculateVashya(bride_sign, groom_sign),
-        tara: calculateTara(bride_nak, groom_nak),
+        tara: taraScore(bride_nak, groom_nak),
         yoni: calculateYoni(bride_nak, groom_nak),
         grahaMaitri: calculateGrahaMaitri(bride_sign, groom_sign),
         gana: calculateGana(bride_nak, groom_nak),
