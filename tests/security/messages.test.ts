@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginErrorMessage, safeNextPath } from '@/lib/auth/messages';
+import { AUTH_MESSAGES, loginErrorMessage, loginFormView, safeNextPath } from '@/lib/auth/messages';
 
 describe('login client helpers', () => {
   it('maps login statuses to the specified messages', () => {
@@ -22,5 +22,27 @@ describe('login client helpers', () => {
     ['/login', '/dashboard/panchang'],
   ])('safeNextPath(%j) -> %s', (input, expected) => {
     expect(safeNextPath(input)).toBe(expected);
+  });
+
+  it('login form: not configured disables submit and does not repeat the banner text (UX M2)', () => {
+    const notConfigured = AUTH_MESSAGES.notConfigured.en;
+    expect(loginFormView({ sessionLoading: false, configured: false, error: null })).toEqual({
+      showNotConfigured: true,
+      submitDisabled: true,
+      error: null,
+    });
+    // A 503 from an earlier submit sets the same text as the banner: shown once.
+    expect(loginFormView({ sessionLoading: false, configured: false, error: notConfigured }).error).toBeNull();
+    // While the session check runs, nothing is disabled and no banner flashes in.
+    expect(loginFormView({ sessionLoading: true, configured: true, error: null })).toEqual({
+      showNotConfigured: false,
+      submitDisabled: false,
+      error: null,
+    });
+    expect(loginFormView({ sessionLoading: false, configured: true, error: 'Invalid email or password' })).toEqual({
+      showNotConfigured: false,
+      submitDisabled: false,
+      error: 'Invalid email or password',
+    });
   });
 });

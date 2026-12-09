@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { AUTH_MESSAGES, safeNextPath, teluguFor } from '@/lib/auth/messages';
+import { AUTH_MESSAGES, loginFormView, safeNextPath, teluguFor } from '@/lib/auth/messages';
 import { Button } from '@/components/shared/Button';
 import { TELUGU_LABELS } from '@/lib/constants/telugu-labels';
 import { TeluguText } from '@/components/shared/TeluguText';
@@ -13,9 +13,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const view = loginFormView({ sessionLoading, configured, error });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (view.submitDisabled) return;
     setError(null);
     setLoading(true);
 
@@ -38,7 +40,7 @@ export default function LoginPage() {
         </h2>
       </div>
       <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-        {!sessionLoading && !configured && (
+        {view.showNotConfigured && (
           <div role="alert" className="bg-yellow-50 border border-yellow-300 text-yellow-800 px-4 py-3 rounded">
             <p>
               <TeluguText>{AUTH_MESSAGES.notConfigured.te}</TeluguText>
@@ -46,14 +48,14 @@ export default function LoginPage() {
             <p className="text-sm">{AUTH_MESSAGES.notConfigured.en}</p>
           </div>
         )}
-        {error && (
+        {view.error && (
           <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-            {teluguFor(error) && (
+            {teluguFor(view.error) && (
               <p>
-                <TeluguText>{teluguFor(error)}</TeluguText>
+                <TeluguText>{teluguFor(view.error)}</TeluguText>
               </p>
             )}
-            <p className="text-sm">{error}</p>
+            <p className="text-sm">{view.error}</p>
           </div>
         )}
         <div className="rounded-md shadow-sm -space-y-px">
@@ -97,6 +99,7 @@ export default function LoginPage() {
             variant="primary"
             className="w-full"
             isLoading={loading}
+            disabled={view.submitDisabled}
           >
             <TeluguText>{TELUGU_LABELS.auth.login}</TeluguText>
           </Button>

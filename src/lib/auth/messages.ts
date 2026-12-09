@@ -53,3 +53,18 @@ export function safeNextPath(next: string | null | undefined): string {
 export function loginUrlFor(path: string): string {
   return `/login?next=${encodeURIComponent(safeNextPath(path))}`;
 }
+
+/**
+ * What the login form shows. When the server has no auth env vars the banner
+ * explains it, the submit button is disabled, and a "not configured" error from
+ * an earlier submit is not repeated in a second alert.
+ */
+export function loginFormView(state: { sessionLoading: boolean; configured: boolean; error: string | null }): {
+  showNotConfigured: boolean;
+  submitDisabled: boolean;
+  error: string | null;
+} {
+  const showNotConfigured = !state.sessionLoading && !state.configured;
+  const duplicate = showNotConfigured && state.error === AUTH_MESSAGES.notConfigured.en;
+  return { showNotConfigured, submitDisabled: showNotConfigured, error: duplicate ? null : state.error };
+}
