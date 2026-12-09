@@ -52,7 +52,7 @@ A free, open-architecture **Telugu astrology web application** featuring daily P
 
 ### Prerequisites
 
-- **Node.js** 20.19+ or 22.12+ (CI uses 22; the test runner, vitest 3 with vite 7, does not run on Node 18). `package.json` `engines` states the same range.
+- **Node.js** 20.19+ or 22.12+ within those majors (CI uses 22; the test runner, vitest 3 with vite 7, does not run on Node 18). `package.json` `engines` states the same range (`^20.19.0 || ^22.12.0`); it is capped at major 22 so Vercel does not pick a newer Node major on its own.
 - **npm** or **yarn**
 - **Git** for version control
 - **Vercel account** with a Blob store (free tier — provides `BLOB_READ_WRITE_TOKEN`)
