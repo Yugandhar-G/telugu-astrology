@@ -2,6 +2,13 @@
 import * as Astronomy from 'astronomy-engine';
 import { formatInTimeZone } from 'date-fns-tz';
 import { resolveTimezoneOffset } from './utils/timezone';
+import { normalizeDegrees as normalize } from './astro/angles';
+import { lahiriAyanamsaTrue } from './astro/ayanamsa';
+import { GULIKA_SEGMENT, kalamWindow, RAHU_SEGMENT, YAMAGANDA_SEGMENT } from './astro/kalam';
+import { taraScore, varnaScore } from './astro/matchmaking';
+import { meanNodeLongitude, trueNodeLongitude } from './astro/node';
+import { KARANAS, NAKSHATRAS, TITHIS, YOGAS } from './astro/names';
+import { siderealMoonLongitude, siderealSunLongitude, tropicalLongitude } from './astro/positions';
 
 export interface Location {
     latitude: number;
@@ -13,42 +20,6 @@ export type NodeType = 'true' | 'mean';
 
 const DEG = Math.PI / 180;
 
-// Lahiri Ayanamsa at J2000.0 (23°51'25.3" per IAE)
-const AYANAMSA_J2000 = 23.85703;
-// Precession: 50.291"/yr base + 1.11161"/century quadratic term
-const PRECESSION_BASE = 50.291 / 3600;
-const PRECESSION_QUAD = 1.11161 / 3600;
-
-const NAKSHATRAS = [
-    "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra",
-    "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni",
-    "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha",
-    "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta",
-    "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"
-];
-
-const TITHIS = [
-    "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami",
-    "Shashti", "Saptami", "Ashtami", "Navami", "Dashami",
-    "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima",
-    "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami",
-    "Shashti", "Saptami", "Ashtami", "Navami", "Dashami",
-    "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Amavasya"
-];
-
-const YOGAS = [
-    "Vishkumbha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda",
-    "Sukarma", "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva",
-    "Vyaghata", "Harshana", "Vajra", "Siddhi", "Vyatipata", "Variyan",
-    "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla",
-    "Brahma", "Indra", "Vaidhriti"
-];
-
-const KARANAS = [
-    "Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti",
-    "Shakuni", "Chatushpada", "Naga", "Kimstughna"
-];
-
 const SIGNS = ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrischika", "Dhanu", "Makara", "Kumbha", "Meena"];
 const SIGN_CODES = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"];
 const SIGN_LORDS = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"];
@@ -56,35 +27,6 @@ const SIGN_LORDS = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus
 const NAKSHATRA_LORDS = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
 
 // ======================== CORE HELPERS ========================
-
-function normalize(angle: number): number {
-    const a = angle % 360;
-    return a < 0 ? a + 360 : a;
-}
-
-/**
- * Lahiri Ayanamsa with polynomial precession and nutation correction.
- * Formula from IAE: A = A0 + p*t + q*T  where A0=23°51'25.3" at J2000,
- * p=50.291"/yr, q=1.11161"/century. Nutation in longitude applied separately.
- */
-function getAyanamsa(date: Date): number {
-    const time = Astronomy.MakeTime(date);
-    const T = time.ut / 36525.0;
-    const t = T * 100; // years since J2000
-
-    const precession = AYANAMSA_J2000 + (PRECESSION_BASE * t) + (PRECESSION_QUAD * T);
-
-    // Nutation in longitude (IAU 1980 simplified):
-    // ΔΨ = -17.20" sin(Ω) - 1.32" sin(2L) - 0.23" sin(2L') + 0.21" sin(2Ω)
-    const omega = (125.04452 - 1934.136261 * T) * DEG;
-    const L = (280.4665 + 36000.7698 * T) * DEG;
-    const Lp = (218.3165 + 481267.8813 * T) * DEG;
-
-    const nutationLon = (-17.20 * Math.sin(omega) - 1.32 * Math.sin(2 * L)
-                         - 0.23 * Math.sin(2 * Lp) + 0.21 * Math.sin(2 * omega)) / 3600;
-
-    return precession + nutationLon;
-}
 
 /**
  * True obliquity of the ecliptic (mean + nutation correction).
@@ -100,61 +42,6 @@ function getTrueObliquity(T: number): number {
                          + 0.10 * Math.cos(2 * Lp) - 0.09 * Math.cos(2 * omega)) / 3600;
 
     return meanObl + nutationObl;
-}
-
-/**
- * Get ecliptic-of-date longitude for any body.
- * Uses EclipticLongitude for planets (returns ECT longitude directly).
- * Uses SunPosition for Sun (already ECT).
- * Uses GeoVector + Ecliptic for Moon (converts J2000 EQ → ECT).
- */
-function getBodyLongitude(body: { name: string; id: Astronomy.Body }, time: Astronomy.AstroTime): number {
-    if (body.name === "Sun") {
-        return Astronomy.SunPosition(time).elon;
-    }
-
-    if (body.name === "Moon") {
-        // EclipticGeoMoon returns J2000 ecliptic — convert to ecliptic of date
-        // by going through GeoVector (J2000 equatorial) → Ecliptic (ECT)
-        const geoMoon = Astronomy.GeoVector(Astronomy.Body.Moon, time, true);
-        return Astronomy.Ecliptic(geoMoon).elon;
-    }
-
-    // Mars, Mercury, Jupiter, Venus, Saturn: GeoVector → Ecliptic gives ECT
-    const vector = Astronomy.GeoVector(body.id, time, true);
-    return Astronomy.Ecliptic(vector).elon;
-}
-
-/**
- * Mean lunar node longitude (tropical).
- */
-function getMeanNodeLongitude(T: number): number {
-    return normalize(125.04452 - 1934.136261 * T + 0.0020708 * T * T + (T * T * T / 450000));
-}
-
-/**
- * True lunar node longitude (tropical).
- * Applies the principal nutation/perturbation corrections to the mean node.
- */
-function getTrueNodeLongitude(T: number): number {
-    const meanNode = getMeanNodeLongitude(T);
-
-    const D = (297.85036 + 445267.111480 * T) * DEG;
-    const M = (357.52772 + 35999.050340 * T) * DEG;
-    const Mp = (134.96298 + 477198.867398 * T) * DEG;
-    const F = (93.27191 + 483202.017538 * T) * DEG;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const omega = meanNode * DEG;
-
-    // Principal perturbation terms for true node (Meeus, Ch. 47)
-    const correction =
-        -1.4979 * Math.sin(2 * (D - F)) +
-        -0.1500 * Math.sin(M) +
-        -0.1226 * Math.sin(2 * D) +
-         0.1176 * Math.sin(2 * F) +
-        -0.0801 * Math.sin(2 * (Mp - F));
-
-    return normalize(meanNode + correction);
 }
 
 function getRasi(lon: number): { sign: string; signCode: string; lord: string } {
@@ -176,11 +63,10 @@ function getNakshatra(lon: number): { name: string; lord: string; padam: number 
 
 export function calculatePanchang(date: Date, location: Location) {
     const time = Astronomy.MakeTime(date);
-    const ayanamsa = getAyanamsa(date);
     const tzOffset = resolveTimezoneOffset(location.timezone);
 
-    const sunLon = normalize(getBodyLongitude({ name: "Sun", id: Astronomy.Body.Sun }, time) - ayanamsa);
-    const moonLon = normalize(getBodyLongitude({ name: "Moon", id: Astronomy.Body.Moon }, time) - ayanamsa);
+    const sunLon = siderealSunLongitude(time);
+    const moonLon = siderealMoonLongitude(time);
 
     // Tithi: (Moon - Sun) / 12°
     const diff = normalize(moonLon - sunLon);
@@ -278,21 +164,16 @@ export function calculatePanchang(date: Date, location: Location) {
 
     if (sunriseTime && sunsetTime) {
         const dayMs = sunsetTime.getTime() - sunriseTime.getTime();
-        const partMs = dayMs / 8;
 
-        const getKalamTime = (part: number) => ({
-            start: formatTime(new Date(sunriseTime.getTime() + (part * partMs))),
-            end: formatTime(new Date(sunriseTime.getTime() + ((part + 1) * partMs))),
-        });
+        const getKalamTime = (part: number) => {
+            const window = kalamWindow(sunriseTime, sunsetTime, part);
+            return { start: formatTime(window.start), end: formatTime(window.end) };
+        };
 
         const weekday = localDate.getUTCDay();
-        const rahuMap = [7, 1, 6, 4, 5, 3, 2];
-        const yamaMap = [4, 3, 2, 1, 0, 6, 5];
-        const gulikaMap = [6, 5, 4, 3, 2, 0, 1];
-
-        rahuKalam = getKalamTime(rahuMap[weekday]);
-        yamagandam = getKalamTime(yamaMap[weekday]);
-        gulikaKalam = getKalamTime(gulikaMap[weekday]);
+        rahuKalam = getKalamTime(RAHU_SEGMENT[weekday]);
+        yamagandam = getKalamTime(YAMAGANDA_SEGMENT[weekday]);
+        gulikaKalam = getKalamTime(GULIKA_SEGMENT[weekday]);
 
         // Abhijit Muhurtham: midday ± 24 minutes
         const midDay = sunriseTime.getTime() + (dayMs / 2);
@@ -325,7 +206,8 @@ export function calculatePanchang(date: Date, location: Location) {
 
 export function calculateKundali(date: Date, location: Location, nodeType: NodeType = 'true') {
     const time = Astronomy.MakeTime(date);
-    const ayanamsa = getAyanamsa(date);
+    // True (nutation-included) Lahiri ayanamsa: every longitude below is true-of-date.
+    const ayanamsa = lahiriAyanamsaTrue(time);
     const T = time.ut / 36525.0;
 
     const bodies = [
@@ -339,7 +221,7 @@ export function calculateKundali(date: Date, location: Location, nodeType: NodeT
     ];
 
     const planets = bodies.map(b => {
-        const lonTropical = getBodyLongitude(b, time);
+        const lonTropical = tropicalLongitude(b.id, time);
         const lonSidereal = normalize(lonTropical - ayanamsa);
         const rasi = getRasi(lonSidereal);
         const nakshatra = getNakshatra(lonSidereal);
@@ -380,7 +262,7 @@ export function calculateKundali(date: Date, location: Location, nodeType: NodeT
     };
 
     // Rahu/Ketu (user-selectable True or Mean node)
-    const nodeTropical = nodeType === 'true' ? getTrueNodeLongitude(T) : getMeanNodeLongitude(T);
+    const nodeTropical = nodeType === 'true' ? trueNodeLongitude(time) : meanNodeLongitude(time);
     const rahuPos = normalize(nodeTropical - ayanamsa);
     const ketuPos = normalize(rahuPos + 180);
 
@@ -443,11 +325,6 @@ export function calculateKundali(date: Date, location: Location, nodeType: NodeT
 }
 
 // ======================== ASHTA KOOTA MATCHMAKING ========================
-
-// Varna for each nakshatra (0=Brahmin, 1=Kshatriya, 2=Vaishya, 3=Shudra)
-const NAKSHATRA_VARNA = [
-    1, 3, 0, 3, 2, 3, 0, 1, 3, 3, 0, 1, 2, 2, 3, 0, 3, 2, 3, 0, 1, 2, 3, 3, 0, 1, 2
-];
 
 // Vashya: 0=Chatushpada, 1=Manava, 2=Jalachara, 3=Vanachara, 4=Keeta
 const SIGN_VASHYA = [3, 0, 1, 2, 3, 1, 1, 4, 0, 0, 1, 2];
@@ -525,10 +402,6 @@ export interface MatchmakingResult {
     recommendation: string;
 }
 
-function calculateVarna(brideNak: number, groomNak: number): number {
-    return NAKSHATRA_VARNA[groomNak] <= NAKSHATRA_VARNA[brideNak] ? 1 : 0;
-}
-
 function calculateVashya(brideSign: number, groomSign: number): number {
     const bv = SIGN_VASHYA[brideSign];
     const gv = SIGN_VASHYA[groomSign];
@@ -536,12 +409,6 @@ function calculateVashya(brideSign: number, groomSign: number): number {
     if (bv === 1 || gv === 1) return 1;
     if ((bv === 0 && gv === 3) || (bv === 3 && gv === 0)) return 1;
     return 0;
-}
-
-function calculateTara(brideNak: number, groomNak: number): number {
-    const diff = ((groomNak - brideNak) % 27 + 27) % 27;
-    const tara = (diff % 9) + 1;
-    return [1, 2, 4, 6, 8, 9].includes(tara) ? 3 : 0;
 }
 
 function calculateYoni(brideNak: number, groomNak: number): number {
@@ -581,9 +448,9 @@ export function calculateMatchmaking(
     const groom_sign = Math.floor(normalize(person2MoonLongitude) / 30);
 
     const scores = {
-        varna: calculateVarna(bride_nak, groom_nak),
+        varna: varnaScore(bride_sign, groom_sign),
         vashya: calculateVashya(bride_sign, groom_sign),
-        tara: calculateTara(bride_nak, groom_nak),
+        tara: taraScore(bride_nak, groom_nak),
         yoni: calculateYoni(bride_nak, groom_nak),
         grahaMaitri: calculateGrahaMaitri(bride_sign, groom_sign),
         gana: calculateGana(bride_nak, groom_nak),
