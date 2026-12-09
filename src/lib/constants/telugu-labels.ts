@@ -148,7 +148,8 @@ export const TELUGU_LABELS = {
       Bharani: 'భరణి',
       Krittika: 'కృత్తిక',
       Rohini: 'రోహిణి',
-      Mrigashirsha: 'మృగశిర',
+      Mrigashira: 'మృగశిర', // spelling emitted by vedic-math (src/lib/astro/names.ts)
+      Mrigashirsha: 'మృగశిర', // alias (nakshatra-data.ts spelling)
       Ardra: 'ఆర్ద్ర',
       Punarvasu: 'పునర్వసు',
       Pushya: 'పుష్యమి',
