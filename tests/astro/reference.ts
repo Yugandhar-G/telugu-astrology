@@ -35,7 +35,9 @@ export interface DstRow {
   local: string; // yyyy-MM-ddTHH:mm wall clock
   kind: string;
   fold0Utc: string;
+  fold0OffsetMinutes: number;
   fold1Utc: string;
+  fold1OffsetMinutes: number;
   expectedUtc: string;
 }
 
