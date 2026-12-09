@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useKundali } from '@/hooks/useKundali';
 import { KundaliChart } from '@/components/KundaliChart';
+import { DashaTimeline } from '@/components/DashaTimeline';
 import { DatePicker } from '@/components/shared/DatePicker';
 import { TimePicker } from '@/components/shared/TimePicker';
 import { LocationPicker } from '@/components/LocationPicker';
@@ -225,6 +226,11 @@ export default function KundaliPage() {
           </div>
           <div id="kundali-chart">
             <KundaliChart data={data} displayDate={birthDate} sankalpam={sankalpam} />
+            {data.dasha && (
+              <div className="mt-6">
+                <DashaTimeline dasha={data.dasha} timezone={data.timezone} />
+              </div>
+            )}
           </div>
         </div>
       )}
