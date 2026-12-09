@@ -2,6 +2,9 @@
 import * as Astronomy from 'astronomy-engine';
 import { formatInTimeZone } from 'date-fns-tz';
 import { resolveTimezoneOffset } from './utils/timezone';
+import { normalizeDegrees as normalize } from './astro/angles';
+import { lahiriAyanamsaTrue } from './astro/ayanamsa';
+import { siderealMoonLongitude, siderealSunLongitude, tropicalLongitude } from './astro/positions';
 
 export interface Location {
     latitude: number;
@@ -12,12 +15,6 @@ export interface Location {
 export type NodeType = 'true' | 'mean';
 
 const DEG = Math.PI / 180;
-
-// Lahiri Ayanamsa at J2000.0 (23°51'25.3" per IAE)
-const AYANAMSA_J2000 = 23.85703;
-// Precession: 50.291"/yr base + 1.11161"/century quadratic term
-const PRECESSION_BASE = 50.291 / 3600;
-const PRECESSION_QUAD = 1.11161 / 3600;
 
 const NAKSHATRAS = [
     "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra",
@@ -57,35 +54,6 @@ const NAKSHATRA_LORDS = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupite
 
 // ======================== CORE HELPERS ========================
 
-function normalize(angle: number): number {
-    const a = angle % 360;
-    return a < 0 ? a + 360 : a;
-}
-
-/**
- * Lahiri Ayanamsa with polynomial precession and nutation correction.
- * Formula from IAE: A = A0 + p*t + q*T  where A0=23°51'25.3" at J2000,
- * p=50.291"/yr, q=1.11161"/century. Nutation in longitude applied separately.
- */
-function getAyanamsa(date: Date): number {
-    const time = Astronomy.MakeTime(date);
-    const T = time.ut / 36525.0;
-    const t = T * 100; // years since J2000
-
-    const precession = AYANAMSA_J2000 + (PRECESSION_BASE * t) + (PRECESSION_QUAD * T);
-
-    // Nutation in longitude (IAU 1980 simplified):
-    // ΔΨ = -17.20" sin(Ω) - 1.32" sin(2L) - 0.23" sin(2L') + 0.21" sin(2Ω)
-    const omega = (125.04452 - 1934.136261 * T) * DEG;
-    const L = (280.4665 + 36000.7698 * T) * DEG;
-    const Lp = (218.3165 + 481267.8813 * T) * DEG;
-
-    const nutationLon = (-17.20 * Math.sin(omega) - 1.32 * Math.sin(2 * L)
-                         - 0.23 * Math.sin(2 * Lp) + 0.21 * Math.sin(2 * omega)) / 3600;
-
-    return precession + nutationLon;
-}
-
 /**
  * True obliquity of the ecliptic (mean + nutation correction).
  */
@@ -100,29 +68,6 @@ function getTrueObliquity(T: number): number {
                          + 0.10 * Math.cos(2 * Lp) - 0.09 * Math.cos(2 * omega)) / 3600;
 
     return meanObl + nutationObl;
-}
-
-/**
- * Get ecliptic-of-date longitude for any body.
- * Uses EclipticLongitude for planets (returns ECT longitude directly).
- * Uses SunPosition for Sun (already ECT).
- * Uses GeoVector + Ecliptic for Moon (converts J2000 EQ → ECT).
- */
-function getBodyLongitude(body: { name: string; id: Astronomy.Body }, time: Astronomy.AstroTime): number {
-    if (body.name === "Sun") {
-        return Astronomy.SunPosition(time).elon;
-    }
-
-    if (body.name === "Moon") {
-        // EclipticGeoMoon returns J2000 ecliptic — convert to ecliptic of date
-        // by going through GeoVector (J2000 equatorial) → Ecliptic (ECT)
-        const geoMoon = Astronomy.GeoVector(Astronomy.Body.Moon, time, true);
-        return Astronomy.Ecliptic(geoMoon).elon;
-    }
-
-    // Mars, Mercury, Jupiter, Venus, Saturn: GeoVector → Ecliptic gives ECT
-    const vector = Astronomy.GeoVector(body.id, time, true);
-    return Astronomy.Ecliptic(vector).elon;
 }
 
 /**
@@ -176,11 +121,10 @@ function getNakshatra(lon: number): { name: string; lord: string; padam: number 
 
 export function calculatePanchang(date: Date, location: Location) {
     const time = Astronomy.MakeTime(date);
-    const ayanamsa = getAyanamsa(date);
     const tzOffset = resolveTimezoneOffset(location.timezone);
 
-    const sunLon = normalize(getBodyLongitude({ name: "Sun", id: Astronomy.Body.Sun }, time) - ayanamsa);
-    const moonLon = normalize(getBodyLongitude({ name: "Moon", id: Astronomy.Body.Moon }, time) - ayanamsa);
+    const sunLon = siderealSunLongitude(time);
+    const moonLon = siderealMoonLongitude(time);
 
     // Tithi: (Moon - Sun) / 12°
     const diff = normalize(moonLon - sunLon);
@@ -325,7 +269,8 @@ export function calculatePanchang(date: Date, location: Location) {
 
 export function calculateKundali(date: Date, location: Location, nodeType: NodeType = 'true') {
     const time = Astronomy.MakeTime(date);
-    const ayanamsa = getAyanamsa(date);
+    // True (nutation-included) Lahiri ayanamsa: every longitude below is true-of-date.
+    const ayanamsa = lahiriAyanamsaTrue(time);
     const T = time.ut / 36525.0;
 
     const bodies = [
@@ -339,7 +284,7 @@ export function calculateKundali(date: Date, location: Location, nodeType: NodeT
     ];
 
     const planets = bodies.map(b => {
-        const lonTropical = getBodyLongitude(b, time);
+        const lonTropical = tropicalLongitude(b.id, time);
         const lonSidereal = normalize(lonTropical - ayanamsa);
         const rasi = getRasi(lonSidereal);
         const nakshatra = getNakshatra(lonSidereal);
