@@ -30,6 +30,24 @@ export const TELUGU_LABELS = {
     abhijitMuhurtham: 'అభిజిత్ ముహూర్తం',
     sunrise: 'సూర్యోదయం',
     sunset: 'సూర్యాస్తమయం',
+    vara: 'వారం',
+    samvatsara: 'సంవత్సరం',
+    solarMasa: 'సౌర మాసం',
+    details: 'పంచాంగ వివరాలు',
+    timings: 'సమయాలు',
+    /** "<name> <time> వరకు" = <name> until <time>. */
+    until: 'వరకు',
+    /** "తర్వాత <name>" = then <name>. */
+    next: 'తర్వాత',
+    adhika: 'అధిక',
+    nija: 'నిజ',
+    kshaya: 'క్షయ',
+    adhikaMasa: 'అధిక మాసం',
+    kshayaMasa: 'క్షయ మాసం',
+    noSunrise: 'ఈ రోజు సూర్యోదయం లేదు; స్థానిక ఉదయం 6:00 ఆధారంగా లెక్కించబడింది',
+    noSunriseEn: 'No sunrise on this day; values are for 06:00 local time.',
+    sunriseNote: 'సూర్యోదయం నాటి విలువలు',
+    sunriseNoteEn: 'Values at local sunrise, with end times',
   },
   kundali: {
     title: 'కుండలి జనన పట్టిక',
@@ -176,9 +194,118 @@ export const TELUGU_LABELS = {
       PurvaBhadrapada: 'పూర్వాభాద్ర',
       UttaraBhadrapada: 'ఉత్తరాభాద్ర',
       Revati: 'రేవతి',
-    }
+    },
+    // Panchang element names (keys = English API names in src/lib/astro/names.ts). Spellings follow
+    // common Telugu panchang usage; review notes in the M-b build report.
+    pakshas: {
+      Shukla: 'శుక్ల',
+      Krishna: 'కృష్ణ',
+    },
+    tithis: {
+      Pratipada: 'పాడ్యమి',
+      Dwitiya: 'విదియ',
+      Tritiya: 'తదియ',
+      Chaturthi: 'చవితి',
+      Panchami: 'పంచమి',
+      Shashti: 'షష్ఠి',
+      Saptami: 'సప్తమి',
+      Ashtami: 'అష్టమి',
+      Navami: 'నవమి',
+      Dashami: 'దశమి',
+      Ekadashi: 'ఏకాదశి',
+      Dwadashi: 'ద్వాదశి',
+      Trayodashi: 'త్రయోదశి',
+      Chaturdashi: 'చతుర్దశి',
+      Purnima: 'పౌర్ణమి',
+      Amavasya: 'అమావాస్య',
+    },
+    yogas: {
+      Vishkumbha: 'విష్కంభం',
+      Priti: 'ప్రీతి',
+      Ayushman: 'ఆయుష్మాన్',
+      Saubhagya: 'సౌభాగ్యం',
+      Shobhana: 'శోభనం',
+      Atiganda: 'అతిగండం',
+      Sukarma: 'సుకర్మ',
+      Dhriti: 'ధృతి',
+      Shula: 'శూలం',
+      Ganda: 'గండం',
+      Vriddhi: 'వృద్ధి',
+      Dhruva: 'ధ్రువం',
+      Vyaghata: 'వ్యాఘాతం',
+      Harshana: 'హర్షణం',
+      Vajra: 'వజ్రం',
+      Siddhi: 'సిద్ధి',
+      Vyatipata: 'వ్యతీపాతం',
+      Variyan: 'వరీయాన్',
+      Parigha: 'పరిఘం',
+      Shiva: 'శివం',
+      Siddha: 'సిద్ధం',
+      Sadhya: 'సాధ్యం',
+      Shubha: 'శుభం',
+      Shukla: 'శుక్లం',
+      Brahma: 'బ్రహ్మం',
+      Indra: 'ఐంద్రం',
+      Vaidhriti: 'వైధృతి',
+    },
+    karanas: {
+      Bava: 'బవ',
+      Balava: 'బాలవ',
+      Kaulava: 'కౌలవ',
+      Taitila: 'తైతుల',
+      Gara: 'గరజి',
+      Vanija: 'వణిజ',
+      Vishti: 'విష్టి',
+      Shakuni: 'శకుని',
+      Chatushpada: 'చతుష్పాద',
+      Naga: 'నాగవం',
+      Kimstughna: 'కింస్తుఘ్నం',
+    },
+    varas: {
+      Sunday: 'ఆదివారం',
+      Monday: 'సోమవారం',
+      Tuesday: 'మంగళవారం',
+      Wednesday: 'బుధవారం',
+      Thursday: 'గురువారం',
+      Friday: 'శుక్రవారం',
+      Saturday: 'శనివారం',
+    },
   }
 };
+
+export type PanchangNameKind = 'tithi' | 'nakshatra' | 'yoga' | 'karana' | 'vara' | 'paksha';
+
+function lookup(map: Readonly<Record<string, string>>, key: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
+}
+
+/**
+ * Telugu name of a panchang element given its English API name; the English name is returned
+ * unchanged when there is no translation. Tithis: 'Shukla Pratipada' -> 'శుక్ల పాడ్యమి',
+ * 'Krishna Amavasya' -> 'అమావాస్య', 'Shukla Purnima' -> 'పౌర్ణమి'.
+ */
+export function translatePanchangName(kind: PanchangNameKind, english: string): string {
+  const { astrology } = TELUGU_LABELS;
+  switch (kind) {
+    case 'nakshatra':
+      return translateToTelugu(english);
+    case 'yoga':
+      return lookup(astrology.yogas, english) ?? english;
+    case 'karana':
+      return lookup(astrology.karanas, english) ?? english;
+    case 'vara':
+      return lookup(astrology.varas, english) ?? english;
+    case 'paksha':
+      return lookup(astrology.pakshas, english) ?? english;
+    case 'tithi': {
+      const [paksha, tithi] = english.split(' ');
+      const pakshaTe = lookup(astrology.pakshas, paksha);
+      const tithiTe = tithi ? lookup(astrology.tithis, tithi) : undefined;
+      if (!pakshaTe || !tithiTe) return english;
+      return tithi === 'Purnima' || tithi === 'Amavasya' ? tithiTe : `${pakshaTe} ${tithiTe}`;
+    }
+  }
+}
 
 export function translateToTelugu(text: string | null | undefined): string {
   if (!text) return '';
