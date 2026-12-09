@@ -3,7 +3,8 @@
 // is synchronous, so check-and-increment is atomic within the process and a
 // parallel burst cannot slip past the limit while earlier requests are still
 // inside scrypt. A successful login calls reset(); a failed one needs no
-// further call because its attempt is already counted.
+// further call because its attempt is already counted. There is deliberately
+// no separate check()/fail() pair: awaiting between them is the round-1 race.
 // Limits, stated honestly: state is per serverless instance, resets on cold
 // start, is not shared across instances, and can be bypassed by rotating IPs.
 // The scrypt cost and a strong password are the real defence.
@@ -20,8 +21,6 @@ interface Entry {
 export interface LoginLimiter {
   /** Atomically checks the limit and, if allowed, counts one attempt. */
   attempt(key: string): { allowed: boolean; retryAfterSec: number };
-  check(key: string): { allowed: boolean; retryAfterSec: number };
-  fail(key: string): void;
   reset(key: string): void;
   size(): number;
 }
@@ -72,12 +71,6 @@ export function createLoginLimiter(
       const gate = check(key, t);
       if (gate.allowed) count(key, t);
       return gate;
-    },
-    check(key) {
-      return check(key, now());
-    },
-    fail(key) {
-      count(key, now());
     },
     reset(key) {
       entries.delete(key);
