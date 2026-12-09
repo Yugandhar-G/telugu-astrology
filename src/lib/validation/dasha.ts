@@ -6,7 +6,10 @@ import { z } from 'zod';
 
 export const dashaYearLengthSchema = z.enum(['julian', 'gregorian', 'sidereal', 'savana']);
 
-export const dashaLevelsSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export const dashaLevelsSchema = z.union([z.literal(1), z.literal(2), z.literal(3)], {
+  // zod's default union message is just "Invalid input".
+  errorMap: () => ({ message: 'Expected 1, 2 or 3' }),
+});
 
 /** Optional dasha options accepted by POST /api/kundali. */
 export const dashaKundaliOptionsShape = {

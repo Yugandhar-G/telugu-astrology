@@ -46,7 +46,7 @@ describe('handleDashaRequest', () => {
     ['string longitude', { ...EXAMPLE, moonLongitude: 'x' }, /^Invalid moonLongitude: /],
     ['date without time', { ...EXAMPLE, birthUtc: '1979-08-23' }, /^Invalid birthUtc: /],
     ['unknown year length', { ...EXAMPLE, yearLength: 'tropical' }, /^Invalid yearLength: /],
-    ['levels 4', { ...EXAMPLE, levels: 4 }, /^Invalid levels: /],
+    ['levels 4', { ...EXAMPLE, levels: 4 }, /^Invalid levels: Expected 1, 2 or 3$/],
     ['null body', null, /^Invalid request: /],
     ['array body', [], /^Invalid request: /],
   ])('400 for %s', (_name, body, error) => {
