@@ -1,36 +1,13 @@
-'use client';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getSessionSecret } from '@/lib/auth/config';
+import { SESSION_COOKIE, verifySession } from '@/lib/auth/session';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/AuthContext';
-import { Loading } from '@/components/shared/Loading';
-import { TELUGU_LABELS } from '@/lib/constants/telugu-labels';
-
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const router = useRouter();
-  const { user, loading } = useAuth();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    }
-  }, [user, loading, router]);
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loading text={TELUGU_LABELS.common.loading} />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
+// Server-side gate (defense in depth behind src/middleware.ts).
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const secret = getSessionSecret();
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!secret || !(await verifySession(token, secret))) redirect('/login');
 
   return <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">{children}</div>;
 }

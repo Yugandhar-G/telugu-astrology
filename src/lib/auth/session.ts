@@ -87,13 +87,13 @@ export async function verifySession(
   }
 }
 
-/** Cookie attributes shared by login (set) and logout (clear). */
-export function sessionCookieOptions(maxAge: number) {
-  return {
-    httpOnly: true,
-    sameSite: 'lax' as const,
-    path: '/',
-    maxAge,
-    secure: process.env.NODE_ENV === 'production',
-  };
+/**
+ * Set-Cookie value for the session cookie (login sets it, logout clears it with
+ * maxAge 0). Serialised here rather than via NextResponse.cookies so the
+ * attributes are exact: HttpOnly; SameSite=Lax; Path=/; Max-Age; Secure in production.
+ */
+export function serializeSessionCookie(value: string, maxAge: number, env: { NODE_ENV?: string } = process.env): string {
+  const parts = [`${SESSION_COOKIE}=${value}`, 'Path=/', `Max-Age=${maxAge}`, 'HttpOnly', 'SameSite=Lax'];
+  if (env.NODE_ENV === 'production') parts.push('Secure');
+  return parts.join('; ');
 }
