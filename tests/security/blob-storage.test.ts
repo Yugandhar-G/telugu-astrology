@@ -5,7 +5,7 @@ vi.mock('@vercel/blob', () => blob);
 
 import { buildPdfPathname, displayNameFromPathname, listPDFs, sanitizeBaseName } from '@/lib/blob-storage';
 
-const HEX = '0123456789abcdef0123456789abcdef';
+const HEX = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
 
 beforeEach(() => {
   blob.list.mockReset();

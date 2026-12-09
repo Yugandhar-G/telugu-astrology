@@ -51,7 +51,7 @@ describe('primitive schemas', () => {
   });
 
   it.each([
-    ['pdfs/kundali_A__0123456789abcdef0123456789abcdef.pdf', true],
+    ['pdfs/kundali_A__a1b2c3d4e5f60718293a4b5c6d7e8f90.pdf', true],
     ['pdfs/legacy name.pdf', true],
     ['pdfs/../x.pdf', false],
     ['other/x.pdf', false],

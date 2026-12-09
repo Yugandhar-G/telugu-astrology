@@ -183,7 +183,7 @@ describe('POST /api/drive/upload-pdf', () => {
 describe('GET /api/drive/charts', () => {
   it('lists PDFs newest first with display names and ISO dates', async () => {
     blob.list.mockResolvedValue(
-      listed(['pdfs/kundali_Ravi.pdf', 'pdfs/notes.txt', 'pdfs/kundali_Ravi_Kumar__0123456789abcdef0123456789abcdef.pdf'])
+      listed(['pdfs/kundali_Ravi.pdf', 'pdfs/notes.txt', 'pdfs/kundali_Ravi_Kumar__a1b2c3d4e5f60718293a4b5c6d7e8f90.pdf'])
     );
     const res = await GET(getRequest('/api/drive/charts', { cookie }));
     expect(res.status).toBe(200);
@@ -191,8 +191,8 @@ describe('GET /api/drive/charts', () => {
     const body = await res.json();
     expect(body.data).toEqual([
       {
-        url: 'https://synthetic.public.blob.vercel-storage.com/pdfs/kundali_Ravi_Kumar__0123456789abcdef0123456789abcdef.pdf',
-        pathname: 'pdfs/kundali_Ravi_Kumar__0123456789abcdef0123456789abcdef.pdf',
+        url: 'https://synthetic.public.blob.vercel-storage.com/pdfs/kundali_Ravi_Kumar__a1b2c3d4e5f60718293a4b5c6d7e8f90.pdf',
+        pathname: 'pdfs/kundali_Ravi_Kumar__a1b2c3d4e5f60718293a4b5c6d7e8f90.pdf',
         name: 'Ravi Kumar',
         uploadedAt: '2026-01-03T00:00:00.000Z',
         size: 102,
