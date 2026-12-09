@@ -36,9 +36,10 @@ describe('Lahiri ayanamsa vs Swiss Ephemeris (A7)', () => {
 
 // Sidereal Sun/Moon (UT input). Sun: 2.5" up to 2050 (measured 1.8"), 5" at 2100 (measured 3.9").
 // Moon: 3.5" for these 11 fixture rows up to 2026 (measured max 2.3" on them). The rows are sparse,
-// so this is not the accuracy for every date: a dense SE sweep (48 instants/year, review round 1)
-// gives up to ~2.4" before 2021, 4.7" in 2026 and ~6" by 2029-2030, because astronomy-engine's
-// Delta-T is 4-9 s larger than SE's from 2022 on (~0.55"/s). See README "Reference data".
+// so this is not the accuracy for every date. Dense SE sweeps (review rounds 1-2) give up to ~3.5"
+// for 1900-2020, mostly a lunar-model difference (Delta-T within ~3 s there), then 4.7" in 2026 and
+// ~6" by 2029-2030 as astronomy-engine's Delta-T runs 4-9 s above SE's (~0.55"/s). Display is
+// unaffected (1-minute precision). See README "Reference data".
 // The 2050 and 2100 rows are excluded for the Moon: the
 // Delta-T models differ (astronomy-engine minus SE: +19.2 s in 2050, +111.4 s in 2100) and the
 // Moon moves ~0.55"/s, so the UT-input error there (11"/69") is a time-scale difference, not a

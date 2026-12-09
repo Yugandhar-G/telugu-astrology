@@ -171,10 +171,12 @@ in `tests/fixtures/swisseph-reference.json`. The fixture is produced by `scripts
 which runs outside the repo. Swiss Ephemeris is not a dependency.
 
 Astronomy-engine's Delta-T for 2026 is 75.3 s and Swiss Ephemeris uses 68.8 s. The Moon moves about
-0.55"/s, so our sidereal Moon differs from Swiss Ephemeris by up to about 2.4" before 2021 (where the
-two Delta-T values agree), up to about 4.7" in 2026 and up to about 6" by 2029-2030 (worst case of 48
-instants per year, Swiss Ephemeris 2.10.03 Moshier). Element end times and new-moon instants shift by
-about 10 s at most. This is far below the 1-minute display precision, so no displayed value changes.
+0.55"/s. Measured against Swiss Ephemeris 2.10.03 (Moshier, worst case per year over dense sweeps),
+our sidereal Moon differs by up to about 3.5" from 1900 to 2020. In those years the two Delta-T values
+are within about 3 s, so most of that residual comes from the different lunar models, not Delta-T.
+From 2022 on the Delta-T gap grows (6.9 s in 2026, 8.7 s in 2030), and the difference reaches about
+4.7" in 2026 and about 6" by 2029-2030. Element end times and new-moon instants shift by about 10 s at
+most. This is far below the 1-minute display precision, so no displayed value changes.
 astronomy-engine can take another Delta-T model (`SetDeltaTFunction`); this app does not install one.
 
 ### Time zones
