@@ -3,7 +3,7 @@ import { isSameOrigin, requireSession } from '@/lib/auth/guard';
 import { isBlobConfigured, uploadPDF } from '@/lib/blob-storage';
 import { jsonError, jsonOk, parseWith } from '@/lib/validation/http';
 import { uploadFieldsSchema } from '@/lib/validation/schemas';
-import { MAX_UPLOAD_REQUEST_BYTES, validatePdfUpload } from '@/lib/validation/upload';
+import { MAX_UPLOAD_REQUEST_BYTES, readBodyLimited, validatePdfUpload } from '@/lib/validation/upload';
 
 export const runtime = 'nodejs';
 
@@ -16,9 +16,12 @@ export async function POST(req: NextRequest) {
   const contentLength = Number(req.headers.get('content-length') ?? '0');
   if (contentLength > MAX_UPLOAD_REQUEST_BYTES) return jsonError(413, 'PDF too large (max 4 MB)');
 
+  // Content-Length can be absent (chunked body), so also cap the bytes actually read.
   let form: FormData;
   try {
-    form = await req.formData();
+    const bytes = await readBodyLimited(req.body, MAX_UPLOAD_REQUEST_BYTES);
+    if (!bytes) return jsonError(413, 'PDF too large (max 4 MB)');
+    form = await new Response(bytes, { headers: { 'content-type': req.headers.get('content-type') ?? '' } }).formData();
   } catch {
     return jsonError(400, 'Invalid form data');
   }

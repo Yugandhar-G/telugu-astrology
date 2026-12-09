@@ -149,6 +149,31 @@ describe('POST /api/drive/upload-pdf', () => {
     expect(res.status).toBe(413);
   });
 
+  it('caps a body without Content-Length (chunked) at 4.5 MB instead of buffering it whole', async () => {
+    // Review round 1 LOW-2: the pre-check only read the header, so a chunked body was parsed in full.
+    let pulled = 0;
+    const chunk = new Uint8Array(1024 * 1024);
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += chunk.byteLength;
+        if (pulled > 50 * 1024 * 1024) controller.close();
+        else controller.enqueue(chunk);
+      },
+    });
+    const req = new NextRequest(`${BASE}/api/drive/upload-pdf`, {
+      method: 'POST',
+      body: stream,
+      headers: { host: 'localhost:3000', cookie, 'content-type': 'multipart/form-data; boundary=x' },
+      duplex: 'half',
+    } as ConstructorParameters<typeof NextRequest>[1]);
+    expect(req.headers.get('content-length')).toBeNull();
+    const res = await upload(req);
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ success: false, error: 'PDF too large (max 4 MB)' });
+    expect(pulled).toBeLessThan(8 * 1024 * 1024); // stopped near 4.5 MB, not at 50 MB
+    expect(blob.put).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['text/plain type', new Blob([PDF_BYTES], { type: 'text/plain' })],
     ['PNG magic with pdf type', new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a])], { type: 'application/pdf' })],
