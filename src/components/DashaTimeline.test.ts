@@ -88,6 +88,11 @@ describe('DashaTimeline (static render)', () => {
     expect(current[0]).toContain('-md-4"');
     expect(current[1]).toContain('-ad-4-4"'); // AD 4 = Ketu (spec row 20)
     for (const b of current) expect(b).toContain('bg-primary-50 border-l-4 border-primary-600');
+    // AA on the bg-primary-50 row: the year count is gray-600 (gray-500 was ~4.3:1, review round 1 UI F4).
+    const rahuRow = html.slice(html.indexOf(current[0]), html.indexOf('</button>', html.indexOf(current[0])));
+    expect(rahuRow).toContain('text-gray-600">18 y</span>');
+    // Explicit line height on the badge so html2canvas does not drop the glyphs below the pill (UI F3).
+    expect(rahuRow).toContain('inline-flex items-center rounded-full bg-primary-600 text-white text-xs leading-5');
     expect(html.match(/ప్రస్తుతం<\/span> · Current/g)).toHaveLength(2);
     expect(html).toContain('bg-primary-600 text-white');
     // Collapsed lists exist but are hidden.
@@ -104,7 +109,8 @@ describe('DashaTimeline (static render)', () => {
     const atBirth = render(new Date('1979-08-23T18:23:18Z'));
     const adItems = atBirth.match(/<li class="[^"]*"><button[^>]*-ad-0-\d"[^>]*>.*?<\/button>/g)!;
     expect(adItems).toHaveLength(9);
-    const muted = adItems.map((li) => li.startsWith('<li class="text-gray-400"'));
+    // text-gray-500, not the spec's gray-400: 4.83:1 vs 2.54:1 on white (review round 1 UI F2, WCAG AA).
+    const muted = adItems.map((li) => li.startsWith('<li class="text-gray-500"'));
     expect(muted).toEqual([true, true, true, false, false, false, false, false, false]); // spec row 11
     expect(adItems[0]).toContain('జననానికి ముందు</span> / before birth');
     expect(adItems[3]).not.toContain('before birth');

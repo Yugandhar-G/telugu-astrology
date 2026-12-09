@@ -35,10 +35,12 @@ const ROW_LAYOUT =
 const ROW_BUTTON = `${ROW_LAYOUT} focus:outline-none focus:ring-2 focus:ring-primary-500`;
 const ROW_CURRENT = 'bg-primary-50 border-l-4 border-primary-600';
 const ROW_IDLE = 'border-l-4 border-transparent hover:bg-gray-50';
+// Pre-birth rows: muted but still AA (gray-500 #6b7280 on white is 4.83:1; gray-400 was 2.54:1).
+const MUTED = 'text-gray-500';
 
 function CurrentBadge() {
   return (
-    <span className="inline-block rounded-full bg-primary-600 text-white text-xs font-semibold px-2 py-0.5">
+    <span className="inline-flex items-center rounded-full bg-primary-600 text-white text-xs leading-5 font-semibold px-2 py-0.5">
       <span className="font-telugu">{L.current}</span> · Current
     </span>
   );
@@ -74,7 +76,7 @@ function RowContent({ period, timezone, birthUtc, isCurrent, startAtBirth, expan
       </span>
       <span className="font-semibold">
         <span className="font-telugu">{dashaLordLabel(period.lord)}</span>
-        {extra && <span className="ml-1 text-xs font-normal text-gray-500">{extra}</span>}
+        {extra && <span className="ml-1 text-xs font-normal text-gray-600">{extra}</span>}
       </span>
       <span className="text-sm tabular-nums">
         {start} – {end}
@@ -224,7 +226,7 @@ export function DashaTimeline({ dasha, timezone, now: nowProp }: DashaTimelinePr
                     const adCurrent = mdCurrent && current?.antardasha?.index === j;
                     const pdListId = `${idBase}-ad-${adKey}`;
                     return (
-                      <li key={ad.start} className={ad.beforeBirth ? 'text-gray-400' : ''}>
+                      <li key={ad.start} className={ad.beforeBirth ? MUTED : ''}>
                         <button
                           type="button"
                           aria-expanded={adOpen}
@@ -253,7 +255,7 @@ export function DashaTimeline({ dasha, timezone, now: nowProp }: DashaTimelinePr
                                   key={pd.start}
                                   className={`${ROW_LAYOUT} ${
                                     pdCurrent ? ROW_CURRENT : 'border-l-4 border-transparent'
-                                  } ${pd.beforeBirth ? 'text-gray-400' : ''}`}
+                                  } ${pd.beforeBirth ? MUTED : ''}`}
                                   data-current={pdCurrent || undefined}
                                 >
                                   <RowContent
