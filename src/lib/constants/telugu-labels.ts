@@ -87,6 +87,10 @@ export const TELUGU_LABELS = {
     forgotPassword: 'పాస్‌వర్డ్ మర్చిపోయారా?',
     alreadyHaveAccount: 'ఇప్పటికే ఖాతా ఉందా?',
     dontHaveAccount: 'ఖాతా లేదా?',
+    // Same text as AUTH_MESSAGES in src/lib/auth/messages.ts (tests/dasha/labels.test.ts checks they match).
+    notConfigured: 'ఈ సర్వర్‌లో లాగిన్ ఇంకా సెటప్ చేయలేదు.',
+    invalidCredentials: 'ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పు',
+    tooManyAttempts: 'చాలా ఎక్కువ ప్రయత్నాలు. కొద్దిసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.',
   },
   common: {
     loading: 'లోడ్ అవుతోంది...',
