@@ -52,7 +52,7 @@ A free, open-architecture **Telugu astrology web application** featuring daily P
 
 ### Prerequisites
 
-- **Node.js** 18+ (or 20 LTS)
+- **Node.js** 20.19+ or 22.12+ (CI uses 22; the test runner, vitest 3 with vite 7, does not run on Node 18). `package.json` `engines` states the same range.
 - **npm** or **yarn**
 - **Git** for version control
 - **Vercel account** with a Blob store (free tier — provides `BLOB_READ_WRITE_TOKEN`)
