@@ -92,8 +92,9 @@ describe('DashaTimeline (static render)', () => {
     const rahuRow = html.slice(html.indexOf(current[0]), html.indexOf('</button>', html.indexOf(current[0])));
     expect(rahuRow).toContain('text-gray-600">18 y</span>');
     // Explicit line height on the badge so html2canvas does not drop the glyphs below the pill (UI F3).
-    expect(rahuRow).toContain('inline-flex items-center rounded-full bg-primary-600 text-white text-xs leading-5');
-    expect(html.match(/ప్రస్తుతం<\/span> · Current/g)).toHaveLength(2);
+    expect(rahuRow).toContain('inline-flex items-center gap-1 rounded-full bg-primary-600 text-white text-xs leading-5');
+    // The separator space comes from gap-1, not a text space that inline-flex would collapse (UI N1).
+    expect(html.match(/ప్రస్తుతం<\/span>· Current/g)).toHaveLength(2);
     expect(html).toContain('bg-primary-600 text-white');
     // Collapsed lists exist but are hidden.
     expect(html.match(/<ul id="[^"]*-md-0"[^>]*hidden=""/)).not.toBeNull();

@@ -40,8 +40,10 @@ const MUTED = 'text-gray-500';
 
 function CurrentBadge() {
   return (
-    <span className="inline-flex items-center rounded-full bg-primary-600 text-white text-xs leading-5 font-semibold px-2 py-0.5">
-      <span className="font-telugu">{L.current}</span> · Current
+    // gap-1 spaces the two flex items: under inline-flex a leading space in the
+    // text run would collapse (round-2 UI N1).
+    <span className="inline-flex items-center gap-1 rounded-full bg-primary-600 text-white text-xs leading-5 font-semibold px-2 py-0.5">
+      <span className="font-telugu">{L.current}</span>· Current
     </span>
   );
 }
