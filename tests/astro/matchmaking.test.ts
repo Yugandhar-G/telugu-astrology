@@ -65,3 +65,13 @@ describe('calculateMatchmaking totals', () => {
     expect(r.compatibility).toBe(Math.round((sum / 36) * 100));
   });
 });
+
+describe('tara score range (review round 1 Data F2)', () => {
+  it('takes only 1.5 or 3 over all 729 ordered pairs: both directions cannot both be 3/5/7', () => {
+    const counts = new Map<number, number>();
+    for (let b = 0; b < 27; b++) {
+      for (let g = 0; g < 27; g++) counts.set(taraScore(b, g), (counts.get(taraScore(b, g)) ?? 0) + 1);
+    }
+    expect(Object.fromEntries(counts)).toEqual({ '1.5': 486, '3': 243 });
+  });
+});

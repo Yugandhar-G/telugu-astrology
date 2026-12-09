@@ -66,12 +66,6 @@ const ELEMENTS: Readonly<Record<ElementKind, ElementDefinition>> = {
   },
 };
 
-/** Index of the element in force at `instant`. */
-export function elementIndexAt(kind: ElementKind, instant: Date): number {
-  const def = ELEMENTS[kind];
-  return Math.floor(def.angle(Astronomy.MakeTime(instant)) / def.span) % def.count;
-}
-
 /**
  * Instants at which the element changes, starting with the element in force at `start` and
  * continuing until a change at or after `until` (so the last instant is >= until).

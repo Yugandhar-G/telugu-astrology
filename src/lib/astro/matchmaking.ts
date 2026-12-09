@@ -15,12 +15,15 @@ export function taraPoints(from: number, to: number): number {
   return TARA_BAD_REMAINDERS.has(remainder) ? 0 : 1.5;
 }
 
-/** Tara koota, 0 / 1.5 / 3 of 3: counted both ways (bride to groom and groom to bride). */
+/**
+ * Tara koota of 3, counted both ways (bride to groom and groom to bride). The result is 1.5 or 3;
+ * 0 cannot occur with the 3/5/7 rule: for different nakshatras the two counts sum to 29 (= 2 mod 9),
+ * so a bad remainder 3/5/7 one way pairs with 8/6/4 the other way (same nakshatra: 1 and 1).
+ * Checked over all 729 pairs: 486 give 1.5, 243 give 3. Do not "fix" this to produce 0.
+ */
 export function taraScore(brideNakshatra: number, groomNakshatra: number): number {
   return taraPoints(brideNakshatra, groomNakshatra) + taraPoints(groomNakshatra, brideNakshatra);
 }
-
-export const VARNA_NAMES = ['Brahmin', 'Kshatriya', 'Vaishya', 'Shudra'] as const;
 
 // Varna by Moon sign: water signs Brahmin (0), fire Kshatriya (1), earth Vaishya (2), air Shudra (3).
 const SIGN_VARNA: readonly number[] = Object.freeze([1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0]);

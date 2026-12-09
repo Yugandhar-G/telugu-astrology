@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   localDateString,
   localMidnightUtc,
@@ -7,7 +7,13 @@ import {
   utcOffsetMinutes,
 } from '@/lib/utils/timezone';
 import { fetchKundali, fetchMatchmaking } from '@/lib/vedastro/api';
-import { calculateKundali } from '@/lib/vedic-math';
+import { calculateKundali, calculateMatchmaking } from '@/lib/vedic-math';
+
+// Pass-through spy so the matchmaking test can see which UTC instant each person was converted to.
+vi.mock('@/lib/vedic-math', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/vedic-math')>();
+  return { ...actual, calculateKundali: vi.fn(actual.calculateKundali) };
+});
 import { reference, type DstRow } from './reference';
 
 // Expected UTC instants: Python zoneinfo (tzdata 2026f) with fold=0, from the `dst` section of
@@ -132,10 +138,23 @@ describe('api.ts uses the DST-correct conversion (R-A8-2)', () => {
     expect(sunOf(res.planets)).not.toBe(sunOf(wrong.planets));
   });
 
-  it('fetchMatchmaking uses the same conversion for both people', async () => {
-    const person = { name: 'Synthetic', birthDate: '2020-11-01', birthTime: '03:00', ...NYC };
-    const res = await fetchMatchmaking({ person1: person, person2: { ...person, name: 'Synthetic 2' } });
-    // Identical charts at 2020-11-01T08:00:00Z: same nakshatra -> tara 3 (both directions count 1).
-    expect(res.details?.tara).toBe(3);
+  it('fetchMatchmaking converts each person with the DST-correct offset (spring gap side and autumn)', async () => {
+    // Person 1: NY 2020-03-08 04:00 EDT = 08:00Z (an IST or EST reading would be 22:30Z / 09:00Z).
+    // Person 2: NY 2020-11-01 03:00 EST = 08:00Z (an EDT reading would be 07:00Z). Expected instants
+    // are the fixture's zoneinfo rows used above, not values from the code under test.
+    const spy = vi.mocked(calculateKundali);
+    spy.mockClear();
+    const res = await fetchMatchmaking({
+      person1: { name: 'Synthetic', birthDate: '2020-03-08', birthTime: '04:00', ...NYC },
+      person2: { name: 'Synthetic 2', birthDate: '2020-11-01', birthTime: '03:00', ...NYC },
+    });
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy.mock.calls.map(([d]) => d.toISOString())).toEqual(['2020-03-08T08:00:00.000Z', '2020-11-01T08:00:00.000Z']);
+    expect(spy.mock.calls.map(([, loc]) => loc.timezone)).toEqual(['America/New_York', 'America/New_York']);
+
+    const moonAt = (iso: string) =>
+      calculateKundali(new Date(iso), { ...NYC, timezone: 'America/New_York' }).planets.find(p => p.name === 'Moon')!.longitude;
+    const expected = calculateMatchmaking(moonAt('2020-03-08T08:00:00Z'), moonAt('2020-11-01T08:00:00Z'));
+    expect(res.gunaScore).toBe(expected.totalScore);
   });
 });
