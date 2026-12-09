@@ -3,24 +3,18 @@ import { fetchMatchmaking } from '@/lib/vedastro/api';
 import { transformMatchmakingResponse } from '@/lib/vedastro/transformers';
 import { ApiResponse } from '@/types/api';
 import { KundaliData } from '@/types/astrology';
+import { jsonError, parseJsonBody } from '@/lib/validation/http';
+import { matchmakingRequestSchema } from '@/lib/validation/schemas';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { person1Chart, person2Chart } = body;
+    const body = await parseJsonBody(request, matchmakingRequestSchema);
+    if (!body.ok) return body.response;
 
-    if (!person1Chart || !person2Chart) {
-      return NextResponse.json<ApiResponse<null>>(
-        {
-          success: false,
-          error: 'Missing required fields: person1Chart, person2Chart',
-        },
-        { status: 400 }
-      );
-    }
-
-    const p1 = person1Chart as KundaliData;
-    const p2 = person2Chart as KundaliData;
+    // The schema checks the birth fields the calculation uses and passes the
+    // stored chart's other fields (planets, houses, ...) through to the transformer.
+    const p1 = body.data.person1Chart as unknown as KundaliData;
+    const p2 = body.data.person2Chart as unknown as KundaliData;
 
     const response = await fetchMatchmaking({
       person1: {
@@ -48,13 +42,7 @@ export async function POST(request: NextRequest) {
       data: transformedData,
     });
   } catch (error) {
-    console.error('Matchmaking API error:', error);
-    return NextResponse.json<ApiResponse<null>>(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to calculate matchmaking',
-      },
-      { status: 500 }
-    );
+    console.error('[matchmaking]', error);
+    return jsonError(500, 'Failed to calculate matchmaking');
   }
 }
