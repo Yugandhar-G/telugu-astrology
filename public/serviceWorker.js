@@ -1,11 +1,20 @@
 // Service Worker for PWA offline functionality
 // Cache name includes a version — update this on each deploy to bust stale caches
-const CACHE_NAME = 'telugu-astrology-v4';
+const CACHE_NAME = 'telugu-astrology-v5';
 // Dashboard pages are not precached: they need a session, so an install-time
 // fetch would only store the /login redirect under dashboard keys.
 const urlsToCache = ['/login', '/manifest.json'];
 // Auth state and the saved-PDF list must never be cached (they would outlive logout).
 const NETWORK_ONLY_PREFIXES = ['/api/auth/', '/api/drive/'];
+
+// Logged-in pages and React Server Component payloads are never cached: a cached
+// copy could be served after logout without passing the middleware session check.
+// v5 also purges any dashboard entries stored by v4.
+function isPrivatePage(url, request) {
+  if (url.pathname === '/dashboard' || url.pathname.startsWith('/dashboard/')) return true;
+  if (url.searchParams.has('_rsc')) return true;
+  return Boolean(request.headers && request.headers.get && request.headers.get('RSC'));
+}
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -31,6 +40,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (request.method !== 'GET') return;
   if (NETWORK_ONLY_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return;
+  if (isPrivatePage(url, request)) return;
 
   // Calculator APIs: network-first, cached copy when offline
   if (url.pathname.startsWith('/api/')) {

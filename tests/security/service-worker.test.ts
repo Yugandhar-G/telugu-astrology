@@ -29,8 +29,13 @@ function load(fetchResponse: Partial<Response>) {
   };
   new Function('self', 'caches', 'fetch', SOURCE)(self, caches, fetchMock);
 
-  async function dispatch(path: string, init: { method?: string; mode?: string } = {}) {
-    const request = { url: `${path.startsWith('http') ? '' : ORIGIN}${path}`, method: init.method ?? 'GET', mode: init.mode ?? 'cors' };
+  async function dispatch(path: string, init: { method?: string; mode?: string; headers?: Record<string, string> } = {}) {
+    const request = {
+      url: `${path.startsWith('http') ? '' : ORIGIN}${path}`,
+      method: init.method ?? 'GET',
+      mode: init.mode ?? 'cors',
+      headers: { get: (name: string) => init.headers?.[name] ?? null },
+    };
     let responded: Promise<unknown> | undefined;
     handlers.fetch({ request, respondWith: (p: Promise<unknown>) => (responded = p) });
     if (responded) await responded;
@@ -48,10 +53,10 @@ function load(fetchResponse: Partial<Response>) {
 }
 
 describe('service worker cache policy', () => {
-  it('uses cache v4 and precaches only /login and /manifest.json', async () => {
+  it('uses cache v5 and precaches only /login and /manifest.json', async () => {
     const sw = load({});
     await sw.install();
-    expect(sw.source).toContain("const CACHE_NAME = 'telugu-astrology-v4'");
+    expect(sw.source).toContain("const CACHE_NAME = 'telugu-astrology-v5'");
     expect(sw.addAll).toHaveBeenCalledWith(['/login', '/manifest.json']);
   });
 
@@ -79,13 +84,32 @@ describe('service worker cache policy', () => {
     ['not ok', { ok: false }],
   ])('does not cache a %s navigation response', async (_label, response) => {
     const sw = load(response);
-    expect((await sw.dispatch('/dashboard/saved', { mode: 'navigate' })).intercepted).toBe(true);
+    expect((await sw.dispatch('/login', { mode: 'navigate' })).intercepted).toBe(true);
     expect(sw.put).not.toHaveBeenCalled();
   });
 
-  it('caches an ok, non-redirected navigation response', async () => {
+  it('caches an ok, non-redirected navigation response for a public page', async () => {
     const sw = load({});
-    await sw.dispatch('/dashboard/panchang', { mode: 'navigate' });
+    await sw.dispatch('/login', { mode: 'navigate' });
+    expect(sw.put).toHaveBeenCalledTimes(1);
+  });
+
+  // Review round 1 LOW-1: dashboard RSC payloads (mode 'cors') went to the cache-first branch.
+  it.each([
+    ['dashboard navigation', '/dashboard/panchang', { mode: 'navigate' }],
+    ['dashboard root', '/dashboard', { mode: 'navigate' }],
+    ['dashboard RSC fetch', '/dashboard/saved?_rsc=abc12', { mode: 'cors' }],
+    ['RSC header on another path', '/', { mode: 'cors', headers: { RSC: '1' } }],
+    ['_rsc query on another path', '/login?_rsc=xyz', { mode: 'cors' }],
+  ])('never intercepts or caches a %s', async (_label, path, init) => {
+    const sw = load({});
+    expect((await sw.dispatch(path, init)).intercepted).toBe(false);
+    expect(sw.put).not.toHaveBeenCalled();
+  });
+
+  it('still serves static assets cache-first', async () => {
+    const sw = load({});
+    expect((await sw.dispatch('/_next/static/chunks/app.js')).intercepted).toBe(true);
     expect(sw.put).toHaveBeenCalledTimes(1);
   });
 });
