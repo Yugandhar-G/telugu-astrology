@@ -170,9 +170,12 @@ The tests compare against Swiss Ephemeris 2.10.03 values (pyswisseph, Moshier ep
 in `tests/fixtures/swisseph-reference.json`. The fixture is produced by `scripts/dev/gen_reference.py`,
 which runs outside the repo. Swiss Ephemeris is not a dependency.
 
-Astronomy-engine's Delta-T for 2026 is 75.3 s and Swiss Ephemeris uses 68.8 s. That puts our Moon
-about 2-4" ahead, so new-moon instants differ by up to about 11 s. This is far below the
-1-minute display precision.
+Astronomy-engine's Delta-T for 2026 is 75.3 s and Swiss Ephemeris uses 68.8 s. The Moon moves about
+0.55"/s, so our sidereal Moon differs from Swiss Ephemeris by up to about 2.4" before 2021 (where the
+two Delta-T values agree), up to about 4.7" in 2026 and up to about 6" by 2029-2030 (worst case of 48
+instants per year, Swiss Ephemeris 2.10.03 Moshier). Element end times and new-moon instants shift by
+about 10 s at most. This is far below the 1-minute display precision, so no displayed value changes.
+astronomy-engine can take another Delta-T model (`SetDeltaTFunction`); this app does not install one.
 
 ### Time zones
 Birth and panchang times are local wall-clock times at the given place. The IANA zone comes from the coordinates (tz-lookup), and the offset in force at that moment comes from the runtime's tz database (Intl), including historic and DST offsets. Wall times that fall in a DST transition are resolved the way Python's zoneinfo (fold=0) and Temporal's `'compatible'` mode do:
@@ -181,7 +184,7 @@ Birth and panchang times are local wall-clock times at the given place. The IANA
 Fixed offsets such as `+05:30` or `IST` never change. An unknown zone name falls back to Asia/Kolkata.
 
 ### Ayanamsa
-Sidereal positions use the Lahiri (Chitrapaksha) ayanamsa as defined by Swiss Ephemeris `SE_SIDM_LAHIRI`: its value at JD 2435553.5 (1956-03-21) carried forward with the IAU 2006 precession. They agree with Swiss Ephemeris to about 0.15" (1900-2100). The "Lahiri ayanamsa" value is the mean one (no nutation, like `swe_get_ayanamsa_ut`). True-of-date longitudes subtract the mean value plus nutation in longitude, as Swiss Ephemeris does. Rahu/Ketu "true" is the osculating lunar node (Swiss Ephemeris `TRUE_NODE`, about 1' agreement). The Swiss Ephemeris reference values in `tests/fixtures/` come from `scripts/dev/gen_reference.py`, run outside the repo. Swiss Ephemeris is not a dependency.
+Sidereal positions use the Lahiri (Chitrapaksha) ayanamsa as defined by Swiss Ephemeris `SE_SIDM_LAHIRI`: its value at JD 2435553.5 (1956-03-21) carried forward with the IAU 2006 precession. The ayanamsa agrees with Swiss Ephemeris to about 0.15" (1900-2100); the sidereal Sun to about 2" up to 2050, and the Moon as described under "Reference data" (Delta-T). The "Lahiri ayanamsa" value is the mean one (no nutation, like `swe_get_ayanamsa_ut`). True-of-date longitudes subtract the mean value plus nutation in longitude, as Swiss Ephemeris does. Rahu/Ketu "true" is the osculating lunar node (Swiss Ephemeris `TRUE_NODE`, about 1' agreement). The Swiss Ephemeris reference values in `tests/fixtures/` come from `scripts/dev/gen_reference.py`, run outside the repo. Swiss Ephemeris is not a dependency.
 
 ---
 
