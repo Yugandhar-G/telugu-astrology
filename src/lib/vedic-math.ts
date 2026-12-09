@@ -4,6 +4,7 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { resolveTimezoneOffset } from './utils/timezone';
 import { normalizeDegrees as normalize } from './astro/angles';
 import { lahiriAyanamsaTrue } from './astro/ayanamsa';
+import { meanNodeLongitude, trueNodeLongitude } from './astro/node';
 import { siderealMoonLongitude, siderealSunLongitude, tropicalLongitude } from './astro/positions';
 
 export interface Location {
@@ -68,38 +69,6 @@ function getTrueObliquity(T: number): number {
                          + 0.10 * Math.cos(2 * Lp) - 0.09 * Math.cos(2 * omega)) / 3600;
 
     return meanObl + nutationObl;
-}
-
-/**
- * Mean lunar node longitude (tropical).
- */
-function getMeanNodeLongitude(T: number): number {
-    return normalize(125.04452 - 1934.136261 * T + 0.0020708 * T * T + (T * T * T / 450000));
-}
-
-/**
- * True lunar node longitude (tropical).
- * Applies the principal nutation/perturbation corrections to the mean node.
- */
-function getTrueNodeLongitude(T: number): number {
-    const meanNode = getMeanNodeLongitude(T);
-
-    const D = (297.85036 + 445267.111480 * T) * DEG;
-    const M = (357.52772 + 35999.050340 * T) * DEG;
-    const Mp = (134.96298 + 477198.867398 * T) * DEG;
-    const F = (93.27191 + 483202.017538 * T) * DEG;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const omega = meanNode * DEG;
-
-    // Principal perturbation terms for true node (Meeus, Ch. 47)
-    const correction =
-        -1.4979 * Math.sin(2 * (D - F)) +
-        -0.1500 * Math.sin(M) +
-        -0.1226 * Math.sin(2 * D) +
-         0.1176 * Math.sin(2 * F) +
-        -0.0801 * Math.sin(2 * (Mp - F));
-
-    return normalize(meanNode + correction);
 }
 
 function getRasi(lon: number): { sign: string; signCode: string; lord: string } {
@@ -325,7 +294,7 @@ export function calculateKundali(date: Date, location: Location, nodeType: NodeT
     };
 
     // Rahu/Ketu (user-selectable True or Mean node)
-    const nodeTropical = nodeType === 'true' ? getTrueNodeLongitude(T) : getMeanNodeLongitude(T);
+    const nodeTropical = nodeType === 'true' ? trueNodeLongitude(time) : meanNodeLongitude(time);
     const rahuPos = normalize(nodeTropical - ayanamsa);
     const ketuPos = normalize(rahuPos + 180);
 
