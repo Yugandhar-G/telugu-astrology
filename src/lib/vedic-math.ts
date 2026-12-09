@@ -4,6 +4,7 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { resolveTimezoneOffset } from './utils/timezone';
 import { normalizeDegrees as normalize } from './astro/angles';
 import { lahiriAyanamsaTrue } from './astro/ayanamsa';
+import { GULIKA_SEGMENT, kalamWindow, RAHU_SEGMENT, YAMAGANDA_SEGMENT } from './astro/kalam';
 import { meanNodeLongitude, trueNodeLongitude } from './astro/node';
 import { siderealMoonLongitude, siderealSunLongitude, tropicalLongitude } from './astro/positions';
 
@@ -191,21 +192,16 @@ export function calculatePanchang(date: Date, location: Location) {
 
     if (sunriseTime && sunsetTime) {
         const dayMs = sunsetTime.getTime() - sunriseTime.getTime();
-        const partMs = dayMs / 8;
 
-        const getKalamTime = (part: number) => ({
-            start: formatTime(new Date(sunriseTime.getTime() + (part * partMs))),
-            end: formatTime(new Date(sunriseTime.getTime() + ((part + 1) * partMs))),
-        });
+        const getKalamTime = (part: number) => {
+            const window = kalamWindow(sunriseTime, sunsetTime, part);
+            return { start: formatTime(window.start), end: formatTime(window.end) };
+        };
 
         const weekday = localDate.getUTCDay();
-        const rahuMap = [7, 1, 6, 4, 5, 3, 2];
-        const yamaMap = [4, 3, 2, 1, 0, 6, 5];
-        const gulikaMap = [6, 5, 4, 3, 2, 0, 1];
-
-        rahuKalam = getKalamTime(rahuMap[weekday]);
-        yamagandam = getKalamTime(yamaMap[weekday]);
-        gulikaKalam = getKalamTime(gulikaMap[weekday]);
+        rahuKalam = getKalamTime(RAHU_SEGMENT[weekday]);
+        yamagandam = getKalamTime(YAMAGANDA_SEGMENT[weekday]);
+        gulikaKalam = getKalamTime(GULIKA_SEGMENT[weekday]);
 
         // Abhijit Muhurtham: midday ± 24 minutes
         const midDay = sunriseTime.getTime() + (dayMs / 2);
