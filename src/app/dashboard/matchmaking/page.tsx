@@ -1,7 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import React, { useState, useEffect } from 'react';
 import { MatchmakingScore } from '@/components/MatchmakingScore';
 import { PDFGenerator } from '@/components/PDFGenerator';
 import { Button } from '@/components/shared/Button';
@@ -12,31 +11,22 @@ import { MatchmakingData } from '@/types/astrology';
 import { getSavedCharts } from '@/lib/storage';
 
 export default function MatchmakingPage() {
-  const { user } = useAuth();
-  const [savedCharts, setSavedCharts] = useState<SavedChart[]>([]);
+  // The server layout and middleware already guarantee a session under
+  // /dashboard, and the charts come from this browser's localStorage, so they
+  // load on mount without waiting for client auth state. `null` = not loaded
+  // yet, which shows the loading state rather than a false "no charts".
+  const [loadedCharts, setLoadedCharts] = useState<SavedChart[] | null>(null);
+  const savedCharts = loadedCharts ?? [];
   const [person1Id, setPerson1Id] = useState<string>('');
   const [person2Id, setPerson2Id] = useState<string>('');
   const [matchmakingData, setMatchmakingData] = useState<MatchmakingData | null>(null);
-  const [chartsLoading, setChartsLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user) {
-      loadSavedCharts();
-    }
-  }, [user]);
-
-  function loadSavedCharts() {
-    setChartsLoading(true);
-    try {
-      setSavedCharts(getSavedCharts());
-    } catch (err) {
-      console.error('Error loading saved charts:', err);
-    } finally {
-      setChartsLoading(false);
-    }
-  }
+    // getSavedCharts() never throws (bad JSON or no window gives []).
+    setLoadedCharts(getSavedCharts());
+  }, []);
 
   async function handleCalculate() {
     if (!person1Id || !person2Id) {
@@ -87,8 +77,8 @@ export default function MatchmakingPage() {
         <span className="font-telugu">{TELUGU_LABELS.matchmaking.title}</span>
       </h1>
 
-      {chartsLoading ? (
-        <Loading text="Loading charts from Drive..." />
+      {loadedCharts === null ? (
+        <Loading text={TELUGU_LABELS.common.loading} />
       ) : savedCharts.length === 0 ? (
         <div className="bg-yellow-50 border border-yellow-200 text-yellow-700 px-4 py-3 rounded">
           <p>No saved charts found. Please create and save kundalis first.</p>

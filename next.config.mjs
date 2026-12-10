@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  serverExternalPackages: ['astronomy-engine', 'googleapis'],
+  serverExternalPackages: ['astronomy-engine'],
   images: {
     remotePatterns: [],
   },

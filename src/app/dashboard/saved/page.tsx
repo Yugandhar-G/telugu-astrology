@@ -1,80 +1,70 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/shared/Button';
 import { Loading } from '@/components/shared/Loading';
+import { SessionExpiredNotice } from '@/components/SessionExpiredNotice';
 import { TELUGU_LABELS } from '@/lib/constants/telugu-labels';
+import {
+  deleteSavedPdf,
+  INITIAL_SAVED_LIST,
+  loadSavedList,
+  toErrorState,
+  type SavedListState,
+  type SavedPDF,
+} from '@/lib/drive/client';
 
-interface SavedPDF {
-  url: string;
-  pathname: string;
-  name: string;
-  uploadedAt: string;
-  size: number;
-}
+const RETURN_TO = '/dashboard/saved';
 
 export default function SavedChartsPage() {
-  const { user } = useAuth();
-  const [pdfs, setPdfs] = useState<SavedPDF[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // The server layout and middleware already guarantee a session under
+  // /dashboard, so the list loads on mount without waiting for client auth
+  // state; a 401 (expired session) is shown as such, never as an empty list.
+  const [list, setList] = useState<SavedListState>(INITIAL_SAVED_LIST);
+  const [actionError, setActionError] = useState<ReturnType<typeof toErrorState> | null>(null);
   const [deletingUrl, setDeletingUrl] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (user) {
-      loadPDFs();
-    } else {
-      setLoading(false);
-    }
-  }, [user]);
+  const reload = useCallback(() => {
+    let cancelled = false;
+    setList(INITIAL_SAVED_LIST);
+    setActionError(null);
+    loadSavedList().then((next) => {
+      if (!cancelled) setList(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  async function loadPDFs() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/drive/charts');
-      const json = await res.json();
-      if (!json.success) throw new Error(json.error);
-      setPdfs(json.data);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  }
+  useEffect(() => reload(), [reload]);
 
   async function handleDelete(pdf: SavedPDF) {
-    if (deletingUrl) return;
+    if (deletingUrl || list.status !== 'ready') return;
     const confirmed = window.confirm(`Delete "${pdf.name}"? This cannot be undone.`);
     if (!confirmed) return;
 
     setDeletingUrl(pdf.url);
-    setError(null);
-    const previous = pdfs;
-    setPdfs((current) => current.filter((p) => p.url !== pdf.url));
+    setActionError(null);
+    const previous = list.pdfs;
+    setList({ status: 'ready', pdfs: previous.filter((p) => p.url !== pdf.url) });
 
     try {
-      const res = await fetch('/api/drive/charts', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: pdf.url }),
-      });
-      const json = await res.json();
-      if (!json.success) throw new Error(json.error || 'Delete failed');
+      await deleteSavedPdf(pdf.pathname);
     } catch (err) {
-      setPdfs(previous);
-      const msg = err instanceof Error ? err.message : String(err);
-      setError(`Could not delete: ${msg}`);
+      setList({ status: 'ready', pdfs: previous });
+      const state = toErrorState(err);
+      setActionError(state.sessionExpired ? state : { ...state, message: `Could not delete: ${state.message}` });
     } finally {
       setDeletingUrl(null);
     }
   }
 
-  if (loading) {
+  if (list.status === 'loading') {
     return <Loading text={TELUGU_LABELS.common.loading} />;
   }
+
+  const error = list.status === 'error' ? list : actionError;
+  const pdfs = list.status === 'ready' ? list.pdfs : [];
 
   return (
     <div>
@@ -82,19 +72,22 @@ export default function SavedChartsPage() {
         <span className="font-telugu">{TELUGU_LABELS.nav.saved}</span>
       </h1>
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
-          {error}
-          <Button variant="outline" size="sm" onClick={loadPDFs} className="ml-2">
-            Retry
-          </Button>
+      {error?.sessionExpired && <SessionExpiredNotice returnTo={RETURN_TO} />}
+      {error && !error.sessionExpired && (
+        <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
+          {error.message}
+          {list.status === 'error' && (
+            <Button variant="outline" size="sm" onClick={reload} className="ml-2 min-h-[44px]">
+              Retry
+            </Button>
+          )}
         </div>
       )}
 
-      {pdfs.length === 0 && !error ? (
+      {list.status === 'ready' && pdfs.length === 0 ? (
         <div className="bg-white rounded-lg shadow-md p-6 text-center">
           <p className="text-gray-600">No saved charts found.</p>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-500 mt-1">
             Charts saved from the Kundali page will appear here.
           </p>
         </div>

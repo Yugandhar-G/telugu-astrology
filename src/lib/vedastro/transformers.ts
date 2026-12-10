@@ -49,6 +49,21 @@ export function transformPanchangResponse(
     },
     sunrise: response.sunrise || '',
     sunset: response.sunset || '',
+    vara: response.vara || '',
+    timezone: response.timezone || '',
+    sunriseUtc: response.sunriseUtc ?? null,
+    sunsetUtc: response.sunsetUtc ?? null,
+    nextSunriseUtc: response.nextSunriseUtc ?? null,
+    sunriseFallback: response.sunriseFallback ?? false,
+    masaIndex: response.masaIndex ?? null,
+    isAdhika: response.isAdhika ?? false,
+    isNija: response.isNija ?? false,
+    kshayaMasa: response.kshayaMasa ?? null,
+    samvatsaraIndex: response.samvatsaraIndex ?? null,
+    tithiSegments: response.tithiSegments ?? [],
+    nakshatraSegments: response.nakshatraSegments ?? [],
+    yogaSegments: response.yogaSegments ?? [],
+    karanaSegments: response.karanaSegments ?? [],
   };
 }
 
@@ -98,6 +113,7 @@ export function transformKundaliResponse(
     sunSign: response.sunSign || '',
     isManglik: response.isManglik ?? false,
     nodeType: response.nodeType || 'true',
+    ...(response.birthUtc ? { birthUtc: response.birthUtc } : {}),
   };
 }
 

@@ -1,22 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getTimezoneFromCoords, resolveTimezoneOffset } from '@/lib/utils/timezone';
+import { jsonError, parseSearchParams } from '@/lib/validation/http';
+import { timezoneQuerySchema } from '@/lib/validation/schemas';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams;
-  const lat = parseFloat(searchParams.get('lat') || '');
-  const lng = parseFloat(searchParams.get('lng') || '');
+  const query = parseSearchParams(request.nextUrl.searchParams, timezoneQuerySchema);
+  if (!query.ok) return query.response;
+  const { lat, lng } = query.data;
 
-  if (isNaN(lat) || isNaN(lng)) {
-    return NextResponse.json(
-      { success: false, error: 'Invalid or missing lat/lng' },
-      { status: 400 }
-    );
+  let timezone: string;
+  let offsetHours: number;
+  try {
+    timezone = getTimezoneFromCoords(lat, lng);
+    offsetHours = resolveTimezoneOffset(timezone, new Date());
+  } catch (error) {
+    console.error('[timezone]', error);
+    return jsonError(500, 'Failed to resolve timezone');
   }
-
-  const timezone = getTimezoneFromCoords(lat, lng);
-  const offsetHours = resolveTimezoneOffset(timezone, new Date());
 
   const sign = offsetHours >= 0 ? '+' : '-';
   const abs = Math.abs(offsetHours);
