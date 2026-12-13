@@ -1,114 +1,87 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { UserProfile } from '@/types/user';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { loginErrorMessage } from '@/lib/auth/messages';
 
-const VALID_USERS = [
-  { email: 'yugandhargopu1@gmail.com', password: '123456', name: 'Yugandhar Gopu' },
-];
+// Thin client over the server session (httpOnly cookie). It never sees a
+// credential or token; it only asks /api/auth/session what the state is.
 
-const SESSION_KEY = 'astrology_session';
-
-interface LocalUser {
-  id: string;
-  email: string;
-  user_metadata: { full_name: string };
+interface SessionUser {
+  id: 'owner';
 }
 
 interface AuthContextType {
-  user: LocalUser | null;
-  profile: UserProfile | null;
+  user: SessionUser | null;
+  /** false when the server has no auth env vars (login cannot work). */
+  configured: boolean;
   loading: boolean;
+  /** Resolves on success; throws Error with a user-facing message otherwise. */
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, fullName?: string) => Promise<void>;
   signOut: () => Promise<void>;
-  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function makeUser(email: string, name: string): LocalUser {
-  return { id: email, email, user_metadata: { full_name: name } };
-}
-
-function makeProfile(email: string, name: string): UserProfile {
-  return {
-    id: email,
-    email,
-    fullName: name,
-    gender: null,
-    birthDate: null,
-    birthTime: null,
-    birthPlace: null,
-    birthLatitude: null,
-    birthLongitude: null,
-    timezone: 'Asia/Kolkata',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
+interface SessionResponse {
+  success?: boolean;
+  data?: { configured?: boolean; authenticated?: boolean };
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<LocalUser | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setUser(parsed.user);
-        setProfile(parsed.profile);
-      }
-    } catch {
-      // corrupted session — ignore
-    }
-    setLoading(false);
+    let cancelled = false;
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((res) => res.json() as Promise<SessionResponse>)
+      .then((body) => {
+        if (cancelled) return;
+        setConfigured(body.data?.configured !== false);
+        setUser(body.data?.authenticated ? { id: 'owner' } : null);
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  async function signIn(email: string, password: string) {
-    const match = VALID_USERS.find(
-      (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
-    );
-    if (!match) throw new Error('Invalid email or password');
+  const signIn = useCallback(async (email: string, password: string) => {
+    let res: Response;
+    try {
+      res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+        cache: 'no-store',
+      });
+    } catch {
+      throw new Error(loginErrorMessage(0));
+    }
+    if (!res.ok) {
+      if (res.status === 503) setConfigured(false);
+      throw new Error(loginErrorMessage(res.status));
+    }
+    setUser({ id: 'owner' });
+  }, []);
 
-    const localUser = makeUser(match.email, match.name);
-    const localProfile = makeProfile(match.email, match.name);
-    setUser(localUser);
-    setProfile(localProfile);
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ user: localUser, profile: localProfile }));
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async function signUp(email: string, password: string, fullName?: string) {
-    throw new Error('Registration is disabled. Please contact the administrator.');
-  }
-
-  async function signOut() {
-    setUser(null);
-    setProfile(null);
-    localStorage.removeItem(SESSION_KEY);
-  }
-
-  async function refreshProfile() {
-    // no-op for local auth
-  }
+  const signOut = useCallback(async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', cache: 'no-store' });
+    } finally {
+      setUser(null);
+      window.location.assign('/login');
+    }
+  }, []);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        profile,
-        loading,
-        signIn,
-        signUp,
-        signOut,
-        refreshProfile,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={{ user, configured, loading, signIn, signOut }}>{children}</AuthContext.Provider>
   );
 }
 

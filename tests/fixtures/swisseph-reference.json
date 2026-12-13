@@ -1,0 +1,4198 @@
+{
+ "meta": {
+  "generator": "scripts/dev/gen_reference.py",
+  "pyswisseph": "2.10.3.2",
+  "swissEphemerisVersion": "2.10.03",
+  "ephemeris": "Moshier built-in (FLG_MOSEPH); no ephemeris files",
+  "siderealMode": "SIDM_LAHIRI (set_sid_mode default t0/ayan_t0)",
+  "siderealFlags": "FLG_MOSEPH|FLG_SIDEREAL (true-of-date tropical minus mean ayanamsa minus nutation in longitude)",
+  "ayanamsa": "meanDeg = get_ayanamsa_ut (no nutation); trueDeg = get_ayanamsa_ex_ut(FLG_MOSEPH) (with nutation)",
+  "riseSet": "rise_trans(SUN, CALC_RISE/CALC_SET | variant bits, atpress=1013.25, attemp=15.0, alt=0 m); variants: upperLimbRefraction=0, discCentreRefraction=BIT_DISC_CENTER, hinduRising=BIT_HINDU_RISING. Search starts at local civil midnight; null = no event that civil day.",
+  "panchang": "Elements at upperLimbRefraction sunrise; end instants by bisection (1e-12 d) on SE sidereal longitudes; tithi=elong/12, karana=elong/6 (0..59), nakshatra=moon/(360/27), yoga=(sun+moon)/(360/27); segments cover sunrise..next sunrise.",
+  "masa": "Amanta: month starts at new moon; masaIndex=(Lahiri sidereal Sun sign at starting new moon + 1) mod 12, 0=Chaitra; adhika if Sun sign identical at both bounding new moons. First civil day of a month = civil day of first sunrise after the new moon if Shukla Pratipada still runs at that sunrise, else the previous civil day (kshaya pratipada / Ugadi rule). Samvatsara index=(lunar year - 1987) mod 60, lunar year begins on first civil day of nija Chaitra; Prabhava=1987.",
+  "timezones": "Python zoneinfo, system tzdata 2026f",
+  "dstPolicy": "expectedUtc = fold=0: gap -> pre-transition offset (02:30 EST = 07:30Z, i.e. wall clock shifted forward); overlap -> first (earlier, DST) occurrence",
+  "timeScale": "All *Utc fields are UT (UTC); SE deltaT used internally",
+  "trimmedFrom": "5f6e4a0d62d27e306d93d2fbf249eb0ed226c012f57de0a44bd3d03e751f59c2",
+  "trim": "all sections copied unchanged from the full reference except ayanamsaSweep1900to2100.rows and nodeSweep2000to2030.rows, thinned to every 4th row starting with the first, last row always kept",
+  "kshayaMonths": "section_kshaya(): new moons 1960-01-01..1990-01-01 (UT); a month is kshaya when the Lahiri sidereal Sun sign advances by 2 between its bounding new moons; computed with pyswisseph / Swiss Ephemeris 2.10.03"
+ },
+ "ayanamsa": [
+  {
+   "utc": "1900-06-15T00:00:00.000Z",
+   "jdUt": 2415185.5,
+   "jdTt": 2415185.4999831584,
+   "meanDeg": 22.466838201177936,
+   "trueDeg": 22.471332237298633,
+   "nutLonArcsec": 16.178530129349003
+  },
+  {
+   "utc": "1920-06-15T00:00:00.000Z",
+   "jdUt": 2422490.5,
+   "jdTt": 2422490.500253228,
+   "meanDeg": 22.74610580448712,
+   "trueDeg": 22.749326592224264,
+   "nutLonArcsec": 11.594835891793482
+  },
+  {
+   "utc": "1935-06-15T00:00:00.000Z",
+   "jdUt": 2427968.5,
+   "jdTt": 2427968.5002792217,
+   "meanDeg": 22.955543945893037,
+   "trueDeg": 22.95973036746856,
+   "nutLonArcsec": 15.071117684130387
+  },
+  {
+   "utc": "1950-06-15T00:00:00.000Z",
+   "jdUt": 2433447.5,
+   "jdTt": 2433447.5003368706,
+   "meanDeg": 23.165034139650487,
+   "trueDeg": 23.16465278859526,
+   "nutLonArcsec": -1.3728637981851965
+  },
+  {
+   "utc": "1956-06-15T00:00:00.000Z",
+   "jdUt": 2435639.5,
+   "jdTt": 2435639.500364389,
+   "meanDeg": 23.248849381908315,
+   "trueDeg": 23.253263810864425,
+   "nutLonArcsec": 15.891944242002175
+  },
+  {
+   "utc": "1975-06-15T00:00:00.000Z",
+   "jdUt": 2442578.5,
+   "jdTt": 2442578.5005313954,
+   "meanDeg": 23.514189684263272,
+   "trueDeg": 23.51834172384168,
+   "nutLonArcsec": 14.947342482262858
+  },
+  {
+   "utc": "1979-06-15T00:00:00.000Z",
+   "jdUt": 2444039.5,
+   "jdTt": 2444039.5005790778,
+   "meanDeg": 23.57005966378381,
+   "trueDeg": 23.56857664280185,
+   "nutLonArcsec": -5.33887553505068
+  },
+  {
+   "utc": "2000-06-15T00:00:00.000Z",
+   "jdUt": 2451710.5,
+   "jdTt": 2451710.5007402427,
+   "meanDeg": 23.863421859145944,
+   "trueDeg": 23.85899399034168,
+   "nutLonArcsec": -15.94032769534925
+  },
+  {
+   "utc": "2010-06-15T00:00:00.000Z",
+   "jdUt": 2455362.5,
+   "jdTt": 2455362.5007660473,
+   "meanDeg": 24.003094880014316,
+   "trueDeg": 24.007720651250374,
+   "nutLonArcsec": 16.652776449804072
+  },
+  {
+   "utc": "2026-06-15T00:00:00.000Z",
+   "jdUt": 2461206.5,
+   "jdTt": 2461206.5007968466,
+   "meanDeg": 24.22661508428365,
+   "trueDeg": 24.228627272118047,
+   "nutLonArcsec": 7.243876203818506
+  },
+  {
+   "utc": "2050-06-15T00:00:00.000Z",
+   "jdUt": 2469972.5,
+   "jdTt": 2469972.5008647316,
+   "meanDeg": 24.561924873243754,
+   "trueDeg": 24.56549557018636,
+   "nutLonArcsec": 12.854508993378843
+  },
+  {
+   "utc": "2075-06-15T00:00:00.000Z",
+   "jdUt": 2479103.5,
+   "jdTt": 2479103.5009604343,
+   "meanDeg": 24.911233959407298,
+   "trueDeg": 24.906548488676197,
+   "nutLonArcsec": -16.867694631961047
+  },
+  {
+   "utc": "2100-06-15T00:00:00.000Z",
+   "jdUt": 2488234.5,
+   "jdTt": 2488234.5010809186,
+   "meanDeg": 25.26058143042519,
+   "trueDeg": 25.261959028405037,
+   "nutLonArcsec": 4.959352727447909
+  }
+ ],
+ "ayanamsaSweep1900to2100": {
+  "columns": [
+   "jdUt",
+   "meanDeg",
+   "trueDeg"
+  ],
+  "rows": [
+   [
+    2415020.5,
+    22.46053059238814,
+    22.465373223511918
+   ],
+   [
+    2416480.5,
+    22.5163438086958,
+    22.51656702373113
+   ],
+   [
+    2417941.5,
+    22.572196235341746,
+    22.567583124064708
+   ],
+   [
+    2419402.5,
+    22.628049644523813,
+    22.6259377737091
+   ],
+   [
+    2420863.5,
+    22.68390403617827,
+    22.68753848688854
+   ],
+   [
+    2422324.5,
+    22.73975940970631,
+    22.743637947600295
+   ],
+   [
+    2423785.5,
+    22.795615765311993,
+    22.79362397036826
+   ],
+   [
+    2425246.5,
+    22.851473103085354,
+    22.846915903411503
+   ],
+   [
+    2426707.5,
+    22.9073314231563,
+    22.907401307780393
+   ],
+   [
+    2428168.5,
+    22.963190725718245,
+    22.967928162866063
+   ],
+   [
+    2429629.5,
+    23.01905101121369,
+    23.021290404687115
+   ],
+   [
+    2431090.5,
+    23.0749122801415,
+    23.0712743215294
+   ],
+   [
+    2432551.5,
+    23.13077453157997,
+    23.127326161962475
+   ],
+   [
+    2434012.5,
+    23.186637765574638,
+    23.18893398664348
+   ],
+   [
+    2435473.5,
+    23.24250198233474,
+    23.247365754552224
+   ],
+   [
+    2436934.5,
+    23.298367181847254,
+    23.298449983144288
+   ],
+   [
+    2438395.5,
+    23.354233364087236,
+    23.34972051305549
+   ],
+   [
+    2439856.5,
+    23.4101005296352,
+    23.408389327162606
+   ],
+   [
+    2441317.5,
+    23.46596867818596,
+    23.46992190810392
+   ],
+   [
+    2442778.5,
+    23.521837809569774,
+    23.52566204226239
+   ],
+   [
+    2444239.5,
+    23.577707923599462,
+    23.575526339313967
+   ],
+   [
+    2445700.5,
+    23.633579019974263,
+    23.62909853158578
+   ],
+   [
+    2447161.5,
+    23.689451098526433,
+    23.689768167292005
+   ],
+   [
+    2448622.5,
+    23.74532416000062,
+    23.750097571757138
+   ],
+   [
+    2450083.5,
+    23.801198204563832,
+    23.803151521242988
+   ],
+   [
+    2451544.5,
+    23.857073231355002,
+    23.853203493056615
+   ],
+   [
+    2453005.5,
+    23.91294924022742,
+    23.909568363035394
+   ],
+   [
+    2454466.5,
+    23.968826231887533,
+    23.971243494966295
+   ],
+   [
+    2455927.5,
+    24.02470420639071,
+    24.02941780370782
+   ],
+   [
+    2457388.5,
+    24.08058316377793,
+    24.080347379789494
+   ],
+   [
+    2458849.5,
+    24.136463103786298,
+    24.13188152552546
+   ],
+   [
+    2460310.5,
+    24.192344025848968,
+    24.190855425364802
+   ],
+   [
+    2461771.5,
+    24.248225930621004,
+    24.25233531450467
+   ],
+   [
+    2463232.5,
+    24.30410881867681,
+    24.30778609352619
+   ],
+   [
+    2464693.5,
+    24.3599926894733,
+    24.357634080118057
+   ],
+   [
+    2466154.5,
+    24.415877543009344,
+    24.411547324823626
+   ],
+   [
+    2467615.5,
+    24.471763379283345,
+    24.472406128392482
+   ],
+   [
+    2469076.5,
+    24.52765019829326,
+    24.53252965281499
+   ],
+   [
+    2470537.5,
+    24.583538000036867,
+    24.5852752560718
+   ],
+   [
+    2471998.5,
+    24.639426784511386,
+    24.63540480239549
+   ],
+   [
+    2473459.5,
+    24.695316551713688,
+    24.692076837814543
+   ],
+   [
+    2474920.5,
+    24.751207301640363,
+    24.753789131961284
+   ],
+   [
+    2476381.5,
+    24.80709903428749,
+    24.81167532221584
+   ],
+   [
+    2477842.5,
+    24.862991749650803,
+    24.862414018588197
+   ],
+   [
+    2479303.5,
+    24.918885447725756,
+    24.914172919283253
+   ],
+   [
+    2480764.5,
+    24.97478012850729,
+    24.97341346296806
+   ],
+   [
+    2482225.5,
+    25.030675791990006,
+    25.034822768212198
+   ],
+   [
+    2483686.5,
+    25.086572438168105,
+    25.08999416677257
+   ],
+   [
+    2485147.5,
+    25.142470067035504,
+    25.13985810975775
+   ],
+   [
+    2486608.5,
+    25.198368678585666,
+    25.19412897669673
+   ],
+   [
+    2488069.5,
+    25.2542682728116,
+    25.25518198796683
+   ]
+  ]
+ },
+ "positions": [
+  {
+   "utc": "1900-01-01T12:00:00Z",
+   "jdUt": 2415021.0,
+   "deltaTsec": -1.9891983283267003,
+   "sunTropTrue": 280.6632881017334,
+   "moonTropTrue": 279.61640817995755,
+   "sunSid": 258.1978721296962,
+   "moonSid": 257.15099220792035,
+   "trueNodeTrop": 260.2569319254726,
+   "meanNodeTrop": 259.13485384349383,
+   "trueNodeSid": 237.79151595343535,
+   "meanNodeSid": 236.66943787145658
+  },
+  {
+   "utc": "1935-02-14T06:30:00Z",
+   "jdUt": 2427847.7708333335,
+   "deltaTsec": 24.152040168726412,
+   "sunTropTrue": 324.64560376184437,
+   "moonTropTrue": 99.1095689511076,
+   "sunSid": 301.69016106837836,
+   "moonSid": 76.1541262576416,
+   "trueNodeTrop": 301.0534413912934,
+   "meanNodeTrop": 299.90746258776926,
+   "trueNodeSid": 278.0979986978274,
+   "meanNodeSid": 276.95201989430325
+  },
+  {
+   "utc": "1947-08-14T18:30:00Z",
+   "jdUt": 2432412.2708333335,
+   "deltaTsec": 28.108302848294922,
+   "sunTropTrue": 141.11084255273923,
+   "moonTropTrue": 117.10535941356407,
+   "sunSid": 117.98902113092345,
+   "moonSid": 93.9835379917483,
+   "trueNodeTrop": 58.86445025785034,
+   "meanNodeTrop": 58.19154614846739,
+   "trueNodeSid": 35.7426288360346,
+   "meanNodeSid": 35.069724726651614
+  },
+  {
+   "utc": "1956-03-21T00:00:00Z",
+   "jdUt": 2435553.5,
+   "deltaTsec": 31.411588790827576,
+   "sunTropTrue": 0.35836186983875395,
+   "moonTropTrue": 107.22645679178031,
+   "sunSid": 337.10814065202334,
+   "moonSid": 83.97623557396491,
+   "trueNodeTrop": 250.96038393996594,
+   "meanNodeTrop": 251.85974740572433,
+   "trueNodeSid": 227.71016272215056,
+   "meanNodeSid": 228.60952618790893
+  },
+  {
+   "utc": "1979-08-23T18:23:18Z",
+   "jdUt": 2444109.2661805553,
+   "deltaTsec": 50.21321457503019,
+   "sunTropTrue": 150.02450251250795,
+   "moonTropTrue": 161.38858661831443,
+   "sunSid": 126.45323043480134,
+   "moonSid": 137.8173145406078,
+   "trueNodeTrop": 158.43033337755685,
+   "meanNodeTrop": 158.7932658213248,
+   "trueNodeSid": 134.85906129985023,
+   "meanNodeSid": 135.22199374361819
+  },
+  {
+   "utc": "1988-11-05T03:10:00Z",
+   "jdUt": 2447470.6319444445,
+   "deltaTsec": 56.22446226450852,
+   "sunTropTrue": 222.92407136144834,
+   "moonTropTrue": 173.1461709861295,
+   "sunSid": 199.22164668379867,
+   "moonSid": 149.44374630847992,
+   "trueNodeTrop": 342.4177168974882,
+   "meanNodeTrop": 340.7988318806446,
+   "trueNodeSid": 318.7152922198386,
+   "meanNodeSid": 317.096407202995
+  },
+  {
+   "utc": "2000-01-01T12:00:00Z",
+   "jdUt": 2451545.0,
+   "deltaTsec": 63.82891493222457,
+   "sunTropTrue": 280.36891967534336,
+   "moonTropTrue": 223.32377543840957,
+   "sunSid": 256.51569718931427,
+   "moonSid": 199.47055295238047,
+   "trueNodeTrop": 123.95289541307294,
+   "meanNodeTrop": 125.04064605661608,
+   "trueNodeSid": 100.09967292704388,
+   "meanNodeSid": 101.18742357058703
+  },
+  {
+   "utc": "2012-06-21T09:00:00Z",
+   "jdUt": 2456099.875,
+   "deltaTsec": 66.73953976909795,
+   "sunTropTrue": 90.3919073471339,
+   "moonTropTrue": 110.19482238016138,
+   "sunSid": 66.35623370689929,
+   "moonSid": 86.15914873992679,
+   "trueNodeTrop": 244.94550634191927,
+   "meanNodeTrop": 243.85113654273704,
+   "trueNodeSid": 220.90983270168462,
+   "meanNodeSid": 219.8154629025024
+  },
+  {
+   "utc": "2024-03-10T07:30:00Z",
+   "jdUt": 2460379.8125,
+   "deltaTsec": 69.08210566223516,
+   "sunTropTrue": 350.2170881367262,
+   "moonTropTrue": 349.3216291932168,
+   "sunSid": 326.0232785409197,
+   "moonSid": 325.1278195974102,
+   "trueNodeTrop": 15.735626436235512,
+   "meanNodeTrop": 17.206851588051595,
+   "trueNodeSid": 351.54181684042896,
+   "meanNodeSid": 353.01304199224506
+  },
+  {
+   "utc": "2026-03-19T01:00:00Z",
+   "jdUt": 2461118.5416666665,
+   "deltaTsec": 68.87463638777773,
+   "sunTropTrue": 358.43515460742793,
+   "moonTropTrue": 358.2236386648391,
+   "sunSid": 334.2101135034432,
+   "moonSid": 333.99859756085436,
+   "trueNodeTrop": 338.968607764096,
+   "meanNodeTrop": 338.0913570537838,
+   "trueNodeSid": 314.7435666601113,
+   "meanNodeSid": 313.86631594979906
+  },
+  {
+   "utc": "2026-12-09T01:04:00Z",
+   "jdUt": 2461383.5444444446,
+   "deltaTsec": 68.80408351411135,
+   "sunTropTrue": 256.95513324353374,
+   "moonTropTrue": 257.04753547412855,
+   "sunSid": 232.719194570543,
+   "moonSid": 232.81159680113782,
+   "trueNodeTrop": 322.80696538698237,
+   "meanNodeTrop": 324.0592313445291,
+   "trueNodeSid": 298.5710267139916,
+   "meanNodeSid": 299.8232926715384
+  },
+  {
+   "utc": "2050-07-04T15:00:00Z",
+   "jdUt": 2469992.125,
+   "deltaTsec": 74.72855141370101,
+   "sunTropTrue": 102.85415524646233,
+   "moonTropTrue": 280.6859856886858,
+   "sunSid": 78.2876841422535,
+   "moonSid": 256.119514584477,
+   "trueNodeTrop": 229.64967102837193,
+   "meanNodeTrop": 228.20408647373267,
+   "trueNodeSid": 205.08319992416307,
+   "meanNodeSid": 203.63761536952384
+  },
+  {
+   "utc": "2100-12-31T00:00:00Z",
+   "jdUt": 2488433.5,
+   "deltaTsec": 93.64491454520171,
+   "sunTropTrue": 279.3445650008366,
+   "moonTropTrue": 279.36198827749047,
+   "sunSid": 254.07398780298186,
+   "moonSid": 254.09141107963572,
+   "trueNodeTrop": 330.08547210607054,
+   "meanNodeTrop": 331.6639845190655,
+   "trueNodeSid": 304.81489490821576,
+   "meanNodeSid": 306.39340732121076
+  }
+ ],
+ "sunrise": [
+  {
+   "place": "hyderabad",
+   "date": "2026-12-09",
+   "tz": "Asia/Kolkata",
+   "localMidnightUtc": "2026-12-08T18:30:00.000Z",
+   "rise_upperLimbRefraction": {
+    "utc": "2026-12-09T01:04:37.483Z",
+    "local": "2026-12-09 06:34:37 IST(+0530)"
+   },
+   "set_upperLimbRefraction": {
+    "utc": "2026-12-09T12:11:51.382Z",
+    "local": "2026-12-09 17:41:51 IST(+0530)"
+   },
+   "rise_discCentreRefraction": {
+    "utc": "2026-12-09T01:05:51.850Z",
+    "local": "2026-12-09 06:35:51 IST(+0530)"
+   },
+   "set_discCentreRefraction": {
+    "utc": "2026-12-09T12:10:36.999Z",
+    "local": "2026-12-09 17:40:36 IST(+0530)"
+   },
+   "rise_hinduRising": {
+    "utc": "2026-12-09T01:08:25.191Z",
+    "local": "2026-12-09 06:38:25 IST(+0530)"
+   },
+   "set_hinduRising": {
+    "utc": "2026-12-09T12:08:03.637Z",
+    "local": "2026-12-09 17:38:03 IST(+0530)"
+   }
+  },
+  {
+   "place": "hyderabad",
+   "date": "2026-03-18",
+   "tz": "Asia/Kolkata",
+   "localMidnightUtc": "2026-03-17T18:30:00.000Z",
+   "rise_upperLimbRefraction": {
+    "utc": "2026-03-18T00:52:01.542Z",
+    "local": "2026-03-18 06:22:01 IST(+0530)"
+   },
+   "set_upperLimbRefraction": {
+    "utc": "2026-03-18T12:56:29.583Z",
+    "local": "2026-03-18 18:26:29 IST(+0530)"
+   },
+   "rise_discCentreRefraction": {
+    "utc": "2026-03-18T00:53:08.874Z",
+    "local": "2026-03-18 06:23:08 IST(+0530)"
+   },
+   "set_discCentreRefraction": {
+    "utc": "2026-03-18T12:55:22.217Z",
+    "local": "2026-03-18 18:25:22 IST(+0530)"
+   },
+   "rise_hinduRising": {
+    "utc": "2026-03-18T00:55:29.007Z",
+    "local": "2026-03-18 06:25:29 IST(+0530)"
+   },
+   "set_hinduRising": {
+    "utc": "2026-03-18T12:53:01.998Z",
+    "local": "2026-03-18 18:23:01 IST(+0530)"
+   }
+  },
+  {
+   "place": "hyderabad",
+   "date": "2026-03-19",
+   "tz": "Asia/Kolkata",
+   "localMidnightUtc": "2026-03-18T18:30:00.000Z",
+   "rise_upperLimbRefraction": {
+    "utc": "2026-03-19T00:51:14.497Z",
+    "local": "2026-03-19 06:21:14 IST(+0530)"
+   },
+   "set_upperLimbRefraction": {
+    "utc": "2026-03-19T12:56:41.833Z",
+    "local": "2026-03-19 18:26:41 IST(+0530)"
+   },
+   "rise_discCentreRefraction": {
+    "utc": "2026-03-19T00:52:21.805Z",
+    "local": "2026-03-19 06:22:21 IST(+0530)"
+   },
+   "set_discCentreRefraction": {
+    "utc": "2026-03-19T12:55:34.490Z",
+    "local": "2026-03-19 18:25:34 IST(+0530)"
+   },
+   "rise_hinduRising": {
+    "utc": "2026-03-19T00:54:41.929Z",
+    "local": "2026-03-19 06:24:41 IST(+0530)"
+   },
+   "set_hinduRising": {
+    "utc": "2026-03-19T12:53:14.281Z",
+    "local": "2026-03-19 18:23:14 IST(+0530)"
+   }
+  },
+  {
+   "place": "hyderabad",
+   "date": "2026-06-21",
+   "tz": "Asia/Kolkata",
+   "localMidnightUtc": "2026-06-20T18:30:00.000Z",
+   "rise_upperLimbRefraction": {
+    "utc": "2026-06-21T00:12:46.499Z",
+    "local": "2026-06-21 05:42:46 IST(+0530)"
+   },
+   "set_upperLimbRefraction": {
+    "utc": "2026-06-21T13:22:52.287Z",
+    "local": "2026-06-21 18:52:52 IST(+0530)"
+   },
+   "rise_discCentreRefraction": {
+    "utc": "2026-06-21T00:13:59.224Z",
+    "local": "2026-06-21 05:43:59 IST(+0530)"
+   },
+   "set_discCentreRefraction": {
+    "utc": "2026-06-21T13:21:39.563Z",
+    "local": "2026-06-21 18:51:39 IST(+0530)"
+   },
+   "rise_hinduRising": {
+    "utc": "2026-06-21T00:16:33.599Z",
+    "local": "2026-06-21 05:46:33 IST(+0530)"
+   },
+   "set_hinduRising": {
+    "utc": "2026-06-21T13:19:05.190Z",
+    "local": "2026-06-21 18:49:05 IST(+0530)"
+   }
+  },
+  {
+   "place": "newyork",
+   "date": "2024-03-10",
+   "tz": "America/New_York",
+   "localMidnightUtc": "2024-03-10T05:00:00.000Z",
+   "rise_upperLimbRefraction": {
+    "utc": "2024-03-10T11:14:55.929Z",
+    "local": "2024-03-10 07:14:55 EDT(-0400)"
+   },
+   "set_upperLimbRefraction": {
+    "utc": "2024-03-10T22:57:54.105Z",
+    "local": "2024-03-10 18:57:54 EDT(-0400)"
+   },
+   "rise_discCentreRefraction": {
+    "utc": "2024-03-10T11:16:21.063Z",
+    "local": "2024-03-10 07:16:21 EDT(-0400)"
+   },
+   "set_discCentreRefraction": {
+    "utc": "2024-03-10T22:56:28.851Z",
+    "local": "2024-03-10 18:56:28 EDT(-0400)"
+   },
+   "rise_hinduRising": {
+    "utc": "2024-03-10T11:19:17.950Z",
+    "local": "2024-03-10 07:19:17 EDT(-0400)"
+   },
+   "set_hinduRising": {
+    "utc": "2024-03-10T22:53:31.672Z",
+    "local": "2024-03-10 18:53:31 EDT(-0400)"
+   }
+  },
+  {
+   "place": "london",
+   "date": "2005-10-30",
+   "tz": "Europe/London",
+   "localMidnightUtc": "2005-10-29T23:00:00.000Z",
+   "rise_upperLimbRefraction": {
+    "utc": "2005-10-30T06:50:36.897Z",
+    "local": "2005-10-30 06:50:36 GMT(+0000)"
+   },
+   "set_upperLimbRefraction": {
+    "utc": "2005-10-30T16:36:59.440Z",
+    "local": "2005-10-30 16:36:59 GMT(+0000)"
+   },
+   "rise_discCentreRefraction": {
+    "utc": "2005-10-30T06:52:28.409Z",
+    "local": "2005-10-30 06:52:28 GMT(+0000)"
+   },
+   "set_discCentreRefraction": {
+    "utc": "2005-10-30T16:35:08.024Z",
+    "local": "2005-10-30 16:35:08 GMT(+0000)"
+   },
+   "rise_hinduRising": {
+    "utc": "2005-10-30T06:56:20.875Z",
+    "local": "2005-10-30 06:56:20 GMT(+0000)"
+   },
+   "set_hinduRising": {
+    "utc": "2005-10-30T16:31:15.787Z",
+    "local": "2005-10-30 16:31:15 GMT(+0000)"
+   }
+  },
+  {
+   "place": "tromso",
+   "date": "2026-03-01",
+   "tz": "Europe/Oslo",
+   "localMidnightUtc": "2026-02-28T23:00:00.000Z",
+   "rise_upperLimbRefraction": {
+    "utc": "2026-03-01T06:10:17.163Z",
+    "local": "2026-03-01 07:10:17 CET(+0100)"
+   },
+   "set_upperLimbRefraction": {
+    "utc": "2026-03-01T15:44:25.180Z",
+    "local": "2026-03-01 16:44:25 CET(+0100)"
+   },
+   "rise_discCentreRefraction": {
+    "utc": "2026-03-01T06:13:34.450Z",
+    "local": "2026-03-01 07:13:34 CET(+0100)"
+   },
+   "set_discCentreRefraction": {
+    "utc": "2026-03-01T15:41:07.275Z",
+    "local": "2026-03-01 16:41:07 CET(+0100)"
+   },
+   "rise_hinduRising": {
+    "utc": "2026-03-01T06:20:26.479Z",
+    "local": "2026-03-01 07:20:26 CET(+0100)"
+   },
+   "set_hinduRising": {
+    "utc": "2026-03-01T15:34:13.997Z",
+    "local": "2026-03-01 16:34:13 CET(+0100)"
+   }
+  },
+  {
+   "place": "tromso",
+   "date": "2026-12-09",
+   "tz": "Europe/Oslo",
+   "localMidnightUtc": "2026-12-08T23:00:00.000Z",
+   "rise_upperLimbRefraction": null,
+   "set_upperLimbRefraction": null,
+   "rise_discCentreRefraction": null,
+   "set_discCentreRefraction": null,
+   "rise_hinduRising": null,
+   "set_hinduRising": null
+  },
+  {
+   "place": "tromso",
+   "date": "2026-06-21",
+   "tz": "Europe/Oslo",
+   "localMidnightUtc": "2026-06-20T21:59:59.999Z",
+   "rise_upperLimbRefraction": null,
+   "set_upperLimbRefraction": null,
+   "rise_discCentreRefraction": null,
+   "set_discCentreRefraction": null,
+   "rise_hinduRising": null,
+   "set_hinduRising": null
+  }
+ ],
+ "panchang": [
+  {
+   "place": "hyderabad",
+   "date": "2026-12-09",
+   "tz": "Asia/Kolkata",
+   "sunriseUtc": "2026-12-09T01:04:37.483Z",
+   "sunriseLocal": "2026-12-09 06:34:37 IST(+0530)",
+   "nextSunriseUtc": "2026-12-10T01:05:12.745Z",
+   "sunSidAtSunrise": 232.71963537321633,
+   "moonSidAtSunrise": 232.81679037762146,
+   "tithi": [
+    {
+     "index": 0,
+     "endsAtUtc": "2026-12-10T03:16:32.753Z",
+     "endsAtLocal": "2026-12-10 08:46:32 IST(+0530)"
+    }
+   ],
+   "nakshatra": [
+    {
+     "index": 17,
+     "endsAtUtc": "2026-12-09T15:30:47.884Z",
+     "endsAtLocal": "2026-12-09 21:00:47 IST(+0530)"
+    },
+    {
+     "index": 18,
+     "endsAtUtc": "2026-12-10T18:28:22.769Z",
+     "endsAtLocal": "2026-12-10 23:58:22 IST(+0530)"
+    }
+   ],
+   "yoga": [
+    {
+     "index": 7,
+     "endsAtUtc": "2026-12-09T03:09:59.148Z",
+     "endsAtLocal": "2026-12-09 08:39:59 IST(+0530)"
+    },
+    {
+     "index": 8,
+     "endsAtUtc": "2026-12-10T03:54:46.389Z",
+     "endsAtLocal": "2026-12-10 09:24:46 IST(+0530)"
+    }
+   ],
+   "karana": [
+    {
+     "index": 0,
+     "endsAtUtc": "2026-12-09T14:02:24.041Z",
+     "endsAtLocal": "2026-12-09 19:32:24 IST(+0530)"
+    },
+    {
+     "index": 1,
+     "endsAtUtc": "2026-12-10T03:16:32.753Z",
+     "endsAtLocal": "2026-12-10 08:46:32 IST(+0530)"
+    }
+   ]
+  },
+  {
+   "place": "hyderabad",
+   "date": "2026-03-18",
+   "tz": "Asia/Kolkata",
+   "sunriseUtc": "2026-03-18T00:52:01.542Z",
+   "sunriseLocal": "2026-03-18 06:22:01 IST(+0530)",
+   "nextSunriseUtc": "2026-03-19T00:51:14.497Z",
+   "sunSidAtSunrise": 333.2094405637298,
+   "moonSidAtSunrise": 320.1209220257189,
+   "tithi": [
+    {
+     "index": 28,
+     "endsAtUtc": "2026-03-18T02:55:53.999Z",
+     "endsAtLocal": "2026-03-18 08:25:53 IST(+0530)"
+    },
+    {
+     "index": 29,
+     "endsAtUtc": "2026-03-19T01:23:29.242Z",
+     "endsAtLocal": "2026-03-19 06:53:29 IST(+0530)"
+    }
+   ],
+   "nakshatra": [
+    {
+     "index": 24,
+     "endsAtUtc": "2026-03-18T23:51:20.615Z",
+     "endsAtLocal": "2026-03-19 05:21:20 IST(+0530)"
+    },
+    {
+     "index": 25,
+     "endsAtUtc": "2026-03-19T22:35:04.695Z",
+     "endsAtLocal": "2026-03-20 04:05:04 IST(+0530)"
+    }
+   ],
+   "yoga": [
+    {
+     "index": 21,
+     "endsAtUtc": "2026-03-18T00:52:19.087Z",
+     "endsAtLocal": "2026-03-18 06:22:19 IST(+0530)"
+    },
+    {
+     "index": 22,
+     "endsAtUtc": "2026-03-18T22:31:22.032Z",
+     "endsAtLocal": "2026-03-19 04:01:22 IST(+0530)"
+    },
+    {
+     "index": 23,
+     "endsAtUtc": "2026-03-19T19:47:04.064Z",
+     "endsAtLocal": "2026-03-20 01:17:04 IST(+0530)"
+    }
+   ],
+   "karana": [
+    {
+     "index": 57,
+     "endsAtUtc": "2026-03-18T02:55:53.999Z",
+     "endsAtLocal": "2026-03-18 08:25:53 IST(+0530)"
+    },
+    {
+     "index": 58,
+     "endsAtUtc": "2026-03-18T14:13:39.935Z",
+     "endsAtLocal": "2026-03-18 19:43:39 IST(+0530)"
+    },
+    {
+     "index": 59,
+     "endsAtUtc": "2026-03-19T01:23:29.242Z",
+     "endsAtLocal": "2026-03-19 06:53:29 IST(+0530)"
+    }
+   ]
+  },
+  {
+   "place": "hyderabad",
+   "date": "2026-03-19",
+   "tz": "Asia/Kolkata",
+   "sunriseUtc": "2026-03-19T00:51:14.497Z",
+   "sunriseLocal": "2026-03-19 06:21:14 IST(+0530)",
+   "nextSunriseUtc": "2026-03-20T00:50:27.295Z",
+   "sunSidAtSunrise": 334.20406237785517,
+   "moonSidAtSunrise": 333.9136930217056,
+   "tithi": [
+    {
+     "index": 29,
+     "endsAtUtc": "2026-03-19T01:23:29.242Z",
+     "endsAtLocal": "2026-03-19 06:53:29 IST(+0530)"
+    },
+    {
+     "index": 0,
+     "endsAtUtc": "2026-03-19T23:22:49.179Z",
+     "endsAtLocal": "2026-03-20 04:52:49 IST(+0530)"
+    },
+    {
+     "index": 1,
+     "endsAtUtc": "2026-03-20T21:01:22.649Z",
+     "endsAtLocal": "2026-03-21 02:31:22 IST(+0530)"
+    }
+   ],
+   "nakshatra": [
+    {
+     "index": 25,
+     "endsAtUtc": "2026-03-19T22:35:04.695Z",
+     "endsAtLocal": "2026-03-20 04:05:04 IST(+0530)"
+    },
+    {
+     "index": 26,
+     "endsAtUtc": "2026-03-20T20:57:57.947Z",
+     "endsAtLocal": "2026-03-21 02:27:57 IST(+0530)"
+    }
+   ],
+   "yoga": [
+    {
+     "index": 23,
+     "endsAtUtc": "2026-03-19T19:47:04.064Z",
+     "endsAtLocal": "2026-03-20 01:17:04 IST(+0530)"
+    },
+    {
+     "index": 24,
+     "endsAtUtc": "2026-03-20T16:45:00.651Z",
+     "endsAtLocal": "2026-03-20 22:15:00 IST(+0530)"
+    }
+   ],
+   "karana": [
+    {
+     "index": 59,
+     "endsAtUtc": "2026-03-19T01:23:29.242Z",
+     "endsAtLocal": "2026-03-19 06:53:29 IST(+0530)"
+    },
+    {
+     "index": 0,
+     "endsAtUtc": "2026-03-19T12:26:13.884Z",
+     "endsAtLocal": "2026-03-19 17:56:13 IST(+0530)"
+    },
+    {
+     "index": 1,
+     "endsAtUtc": "2026-03-19T23:22:49.179Z",
+     "endsAtLocal": "2026-03-20 04:52:49 IST(+0530)"
+    },
+    {
+     "index": 2,
+     "endsAtUtc": "2026-03-20T10:14:12.590Z",
+     "endsAtLocal": "2026-03-20 15:44:12 IST(+0530)"
+    }
+   ]
+  },
+  {
+   "place": "hyderabad",
+   "date": "2023-07-18",
+   "tz": "Asia/Kolkata",
+   "sunriseUtc": "2023-07-18T00:20:48.421Z",
+   "sunriseLocal": "2023-07-18 05:50:48 IST(+0530)",
+   "nextSunriseUtc": "2023-07-19T00:21:08.633Z",
+   "sunSidAtSunrise": 90.98327908232783,
+   "moonSidAtSunrise": 93.6621597934849,
+   "tithi": [
+    {
+     "index": 0,
+     "endsAtUtc": "2023-07-18T20:40:24.796Z",
+     "endsAtLocal": "2023-07-19 02:10:24 IST(+0530)"
+    },
+    {
+     "index": 1,
+     "endsAtUtc": "2023-07-19T23:01:01.983Z",
+     "endsAtLocal": "2023-07-20 04:31:01 IST(+0530)"
+    }
+   ],
+   "nakshatra": [
+    {
+     "index": 7,
+     "endsAtUtc": "2023-07-19T02:27:52.372Z",
+     "endsAtLocal": "2023-07-19 07:57:52 IST(+0530)"
+    }
+   ],
+   "yoga": [
+    {
+     "index": 13,
+     "endsAtUtc": "2023-07-18T04:05:38.816Z",
+     "endsAtLocal": "2023-07-18 09:35:38 IST(+0530)"
+    },
+    {
+     "index": 14,
+     "endsAtUtc": "2023-07-19T04:54:44.934Z",
+     "endsAtLocal": "2023-07-19 10:24:44 IST(+0530)"
+    }
+   ],
+   "karana": [
+    {
+     "index": 0,
+     "endsAtUtc": "2023-07-18T07:34:24.378Z",
+     "endsAtLocal": "2023-07-18 13:04:24 IST(+0530)"
+    },
+    {
+     "index": 1,
+     "endsAtUtc": "2023-07-18T20:40:24.796Z",
+     "endsAtLocal": "2023-07-19 02:10:24 IST(+0530)"
+    },
+    {
+     "index": 2,
+     "endsAtUtc": "2023-07-19T09:49:28.043Z",
+     "endsAtLocal": "2023-07-19 15:19:28 IST(+0530)"
+    }
+   ]
+  },
+  {
+   "place": "newyork",
+   "date": "2024-03-10",
+   "tz": "America/New_York",
+   "sunriseUtc": "2024-03-10T11:14:55.929Z",
+   "sunriseLocal": "2024-03-10 07:14:55 EDT(-0400)",
+   "nextSunriseUtc": "2024-03-11T11:13:18.916Z",
+   "sunSidAtSunrise": 326.1793822636342,
+   "moonSidAtSunrise": 327.5110356921409,
+   "tithi": [
+    {
+     "index": 0,
+     "endsAtUtc": "2024-03-11T05:15:28.807Z",
+     "endsAtLocal": "2024-03-11 01:15:28 EDT(-0400)"
+    },
+    {
+     "index": 1,
+     "endsAtUtc": "2024-03-12T01:43:35.629Z",
+     "endsAtLocal": "2024-03-11 21:43:35 EDT(-0400)"
+    }
+   ],
+   "nakshatra": [
+    {
+     "index": 24,
+     "endsAtUtc": "2024-03-10T20:25:07.482Z",
+     "endsAtLocal": "2024-03-10 16:25:07 EDT(-0400)"
+    },
+    {
+     "index": 25,
+     "endsAtUtc": "2024-03-11T17:32:49.662Z",
+     "endsAtLocal": "2024-03-11 13:32:49 EDT(-0400)"
+    }
+   ],
+   "yoga": [
+    {
+     "index": 22,
+     "endsAtUtc": "2024-03-11T06:27:31.776Z",
+     "endsAtLocal": "2024-03-11 02:27:31 EDT(-0400)"
+    },
+    {
+     "index": 23,
+     "endsAtUtc": "2024-03-12T02:23:09.824Z",
+     "endsAtLocal": "2024-03-11 22:23:09 EDT(-0400)"
+    }
+   ],
+   "karana": [
+    {
+     "index": 0,
+     "endsAtUtc": "2024-03-10T19:06:56.964Z",
+     "endsAtLocal": "2024-03-10 15:06:56 EDT(-0400)"
+    },
+    {
+     "index": 1,
+     "endsAtUtc": "2024-03-11T05:15:28.807Z",
+     "endsAtLocal": "2024-03-11 01:15:28 EDT(-0400)"
+    },
+    {
+     "index": 2,
+     "endsAtUtc": "2024-03-11T15:27:17.145Z",
+     "endsAtLocal": "2024-03-11 11:27:17 EDT(-0400)"
+    }
+   ]
+  },
+  {
+   "place": "london",
+   "date": "2005-10-30",
+   "tz": "Europe/London",
+   "sunriseUtc": "2005-10-30T06:50:36.897Z",
+   "sunriseLocal": "2005-10-30 06:50:36 GMT(+0000)",
+   "nextSunriseUtc": "2005-10-31T06:52:22.886Z",
+   "sunSidAtSunrise": 193.01135910424856,
+   "moonSidAtSunrise": 160.47213699674552,
+   "tithi": [
+    {
+     "index": 27,
+     "endsAtUtc": "2005-10-31T00:44:15.241Z",
+     "endsAtLocal": "2005-10-31 00:44:15 GMT(+0000)"
+    },
+    {
+     "index": 28,
+     "endsAtUtc": "2005-11-01T01:22:09.235Z",
+     "endsAtLocal": "2005-11-01 01:22:09 GMT(+0000)"
+    }
+   ],
+   "nakshatra": [
+    {
+     "index": 12,
+     "endsAtUtc": "2005-10-31T07:33:19.584Z",
+     "endsAtLocal": "2005-10-31 07:33:19 GMT(+0000)"
+    }
+   ],
+   "yoga": [
+    {
+     "index": 26,
+     "endsAtUtc": "2005-10-30T18:29:53.297Z",
+     "endsAtLocal": "2005-10-30 18:29:53 GMT(+0000)"
+    },
+    {
+     "index": 0,
+     "endsAtUtc": "2005-10-31T18:00:08.509Z",
+     "endsAtLocal": "2005-10-31 18:00:08 GMT(+0000)"
+    }
+   ],
+   "karana": [
+    {
+     "index": 54,
+     "endsAtUtc": "2005-10-30T12:11:44.869Z",
+     "endsAtLocal": "2005-10-30 12:11:44 GMT(+0000)"
+    },
+    {
+     "index": 55,
+     "endsAtUtc": "2005-10-31T00:44:15.241Z",
+     "endsAtLocal": "2005-10-31 00:44:15 GMT(+0000)"
+    },
+    {
+     "index": 56,
+     "endsAtUtc": "2005-10-31T13:07:43.898Z",
+     "endsAtLocal": "2005-10-31 13:07:43 GMT(+0000)"
+    }
+   ]
+  }
+ ],
+ "newMoons": [
+  {
+   "startNewMoonUtc": "2022-12-23T10:16:54.685Z",
+   "nextNewMoonUtc": "2023-01-21T20:53:15.487Z",
+   "sunSidLonAtStart": 247.37358970101303,
+   "sunSignAtStart": 8,
+   "sunSignAtEnd": 9,
+   "masaIndex": 9,
+   "masa": "Pausha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2022-12-24",
+   "pratipadaEndUtc": "2022-12-24T06:36:52.979Z"
+  },
+  {
+   "startNewMoonUtc": "2023-01-21T20:53:15.487Z",
+   "nextNewMoonUtc": "2023-02-20T07:05:50.725Z",
+   "sunSidLonAtStart": 277.3673706295053,
+   "sunSignAtStart": 9,
+   "sunSignAtEnd": 10,
+   "masaIndex": 10,
+   "masa": "Magha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-01-22",
+   "pratipadaEndUtc": "2023-01-22T16:57:52.421Z"
+  },
+  {
+   "startNewMoonUtc": "2023-02-20T07:05:50.725Z",
+   "nextNewMoonUtc": "2023-03-21T17:23:09.578Z",
+   "sunSidLonAtStart": 307.1894892002767,
+   "sunSignAtStart": 10,
+   "sunSignAtEnd": 11,
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-02-21",
+   "pratipadaEndUtc": "2023-02-21T03:35:14.408Z"
+  },
+  {
+   "startNewMoonUtc": "2023-03-21T17:23:09.578Z",
+   "nextNewMoonUtc": "2023-04-20T04:12:31.795Z",
+   "sunSidLonAtStart": 336.64862899535706,
+   "sunSignAtStart": 11,
+   "sunSignAtEnd": 0,
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-03-22",
+   "pratipadaEndUtc": "2023-03-22T14:51:22.967Z"
+  },
+  {
+   "startNewMoonUtc": "2023-04-20T04:12:31.795Z",
+   "nextNewMoonUtc": "2023-05-19T15:53:15.462Z",
+   "sunSidLonAtStart": 5.656799506111113,
+   "sunSignAtStart": 0,
+   "sunSignAtEnd": 1,
+   "masaIndex": 1,
+   "masa": "Vaishakha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-04-21",
+   "pratipadaEndUtc": "2023-04-21T02:59:14.445Z"
+  },
+  {
+   "startNewMoonUtc": "2023-05-19T15:53:15.462Z",
+   "nextNewMoonUtc": "2023-06-18T04:37:09.078Z",
+   "sunSidLonAtStart": 34.24360953460754,
+   "sunSignAtStart": 1,
+   "sunSignAtEnd": 2,
+   "masaIndex": 2,
+   "masa": "Jyeshtha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-05-20",
+   "pratipadaEndUtc": "2023-05-20T16:01:24.774Z"
+  },
+  {
+   "startNewMoonUtc": "2023-06-18T04:37:09.078Z",
+   "nextNewMoonUtc": "2023-07-17T18:31:52.625Z",
+   "sunSidLonAtStart": 62.541354901903034,
+   "sunSignAtStart": 2,
+   "sunSignAtEnd": 3,
+   "masaIndex": 3,
+   "masa": "Ashadha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-06-19",
+   "pratipadaEndUtc": "2023-06-19T05:55:58.676Z"
+  },
+  {
+   "startNewMoonUtc": "2023-07-17T18:31:52.625Z",
+   "nextNewMoonUtc": "2023-08-16T09:38:15.151Z",
+   "sunSidLonAtStart": 90.75202429718956,
+   "sunSignAtStart": 3,
+   "sunSignAtEnd": 3,
+   "masaIndex": 4,
+   "masa": "Shravana",
+   "isAdhika": true,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-07-18",
+   "pratipadaEndUtc": "2023-07-18T20:40:24.796Z"
+  },
+  {
+   "startNewMoonUtc": "2023-08-16T09:38:15.151Z",
+   "nextNewMoonUtc": "2023-09-15T01:39:50.017Z",
+   "sunSidLonAtStart": 119.10249172413485,
+   "sunSignAtStart": 3,
+   "sunSignAtEnd": 4,
+   "masaIndex": 4,
+   "masa": "Shravana",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-08-17",
+   "pratipadaEndUtc": "2023-08-17T12:06:07.590Z"
+  },
+  {
+   "startNewMoonUtc": "2023-09-15T01:39:50.017Z",
+   "nextNewMoonUtc": "2023-10-14T17:55:08.896Z",
+   "sunSidLonAtStart": 147.79206303052064,
+   "sunSignAtStart": 4,
+   "sunSignAtEnd": 5,
+   "masaIndex": 5,
+   "masa": "Bhadrapada",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-09-16",
+   "pratipadaEndUtc": "2023-09-16T03:48:00.086Z"
+  },
+  {
+   "startNewMoonUtc": "2023-10-14T17:55:08.896Z",
+   "nextNewMoonUtc": "2023-11-13T09:27:24.696Z",
+   "sunSidLonAtStart": 176.9390553292279,
+   "sunSignAtStart": 5,
+   "sunSignAtEnd": 6,
+   "masaIndex": 6,
+   "masa": "Ashvayuja",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-10-15",
+   "pratipadaEndUtc": "2023-10-15T19:02:56.929Z"
+  },
+  {
+   "startNewMoonUtc": "2023-11-13T09:27:24.696Z",
+   "nextNewMoonUtc": "2023-12-12T23:32:02.865Z",
+   "sunSidLonAtStart": 206.54353013396621,
+   "sunSignAtStart": 6,
+   "sunSignAtEnd": 7,
+   "masaIndex": 7,
+   "masa": "Kartika",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-11-14",
+   "pratipadaEndUtc": "2023-11-14T09:06:51.949Z"
+  },
+  {
+   "startNewMoonUtc": "2023-12-12T23:32:02.865Z",
+   "nextNewMoonUtc": "2024-01-11T11:57:25.022Z",
+   "sunSidLonAtStart": 236.48406584800918,
+   "sunSignAtStart": 7,
+   "sunSignAtEnd": 8,
+   "masaIndex": 8,
+   "masa": "Margashira",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2023-12-13",
+   "pratipadaEndUtc": "2023-12-13T21:39:45.895Z"
+  },
+  {
+   "startNewMoonUtc": "2024-01-11T11:57:25.022Z",
+   "nextNewMoonUtc": "2024-02-09T22:59:09.313Z",
+   "sunSidLonAtStart": 266.5488238493669,
+   "sunSignAtStart": 8,
+   "sunSignAtEnd": 9,
+   "masaIndex": 9,
+   "masa": "Pausha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-01-12",
+   "pratipadaEndUtc": "2024-01-12T08:53:54.153Z"
+  },
+  {
+   "startNewMoonUtc": "2024-02-09T22:59:09.313Z",
+   "nextNewMoonUtc": "2024-03-10T09:00:25.591Z",
+   "sunSidLonAtStart": 296.48951013274984,
+   "sunSignAtStart": 9,
+   "sunSignAtEnd": 10,
+   "masaIndex": 10,
+   "masa": "Magha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-02-10",
+   "pratipadaEndUtc": "2024-02-10T19:17:45.460Z"
+  },
+  {
+   "startNewMoonUtc": "2024-03-10T09:00:25.591Z",
+   "nextNewMoonUtc": "2024-04-08T18:20:54.991Z",
+   "sunSidLonAtStart": 326.0860364280997,
+   "sunSignAtStart": 10,
+   "sunSignAtEnd": 11,
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-03-11",
+   "pratipadaEndUtc": "2024-03-11T05:15:28.807Z"
+  },
+  {
+   "startNewMoonUtc": "2024-04-08T18:20:54.991Z",
+   "nextNewMoonUtc": "2024-05-08T03:21:58.234Z",
+   "sunSidLonAtStart": 355.20584667128605,
+   "sunSignAtStart": 11,
+   "sunSignAtEnd": 0,
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-04-09",
+   "pratipadaEndUtc": "2024-04-09T15:01:28.552Z"
+  },
+  {
+   "startNewMoonUtc": "2024-05-08T03:21:58.234Z",
+   "nextNewMoonUtc": "2024-06-06T12:37:42.759Z",
+   "sunSidLonAtStart": 23.838848950020864,
+   "sunSignAtStart": 0,
+   "sunSignAtEnd": 1,
+   "masaIndex": 1,
+   "masa": "Vaishakha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-05-09",
+   "pratipadaEndUtc": "2024-05-09T00:51:32.949Z"
+  },
+  {
+   "startNewMoonUtc": "2024-06-06T12:37:42.759Z",
+   "nextNewMoonUtc": "2024-07-05T22:57:23.532Z",
+   "sunSidLonAtStart": 52.098057331313036,
+   "sunSignAtStart": 1,
+   "sunSignAtEnd": 2,
+   "masaIndex": 2,
+   "masa": "Jyeshtha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-06-07",
+   "pratipadaEndUtc": "2024-06-07T11:15:34.637Z"
+  },
+  {
+   "startNewMoonUtc": "2024-07-05T22:57:23.532Z",
+   "nextNewMoonUtc": "2024-08-04T11:13:05.585Z",
+   "sunSidLonAtStart": 80.19001307115592,
+   "sunSignAtStart": 2,
+   "sunSignAtEnd": 3,
+   "masaIndex": 3,
+   "masa": "Ashadha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-07-06",
+   "pratipadaEndUtc": "2024-07-06T22:56:37.477Z"
+  },
+  {
+   "startNewMoonUtc": "2024-08-04T11:13:05.585Z",
+   "nextNewMoonUtc": "2024-09-03T01:55:38.090Z",
+   "sunSidLonAtStart": 108.36686463658262,
+   "sunSignAtStart": 3,
+   "sunSignAtEnd": 4,
+   "masaIndex": 4,
+   "masa": "Shravana",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-08-05",
+   "pratipadaEndUtc": "2024-08-05T12:33:59.510Z"
+  },
+  {
+   "startNewMoonUtc": "2024-09-03T01:55:38.090Z",
+   "nextNewMoonUtc": "2024-10-02T18:49:16.832Z",
+   "sunSidLonAtStart": 136.86859944460264,
+   "sunSignAtStart": 4,
+   "sunSignAtEnd": 5,
+   "masaIndex": 5,
+   "masa": "Bhadrapada",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-09-04",
+   "pratipadaEndUtc": "2024-09-04T04:17:21.571Z"
+  },
+  {
+   "startNewMoonUtc": "2024-10-02T18:49:16.832Z",
+   "nextNewMoonUtc": "2024-11-01T12:47:07.684Z",
+   "sunSidLonAtStart": 165.8612253931344,
+   "sunSignAtStart": 5,
+   "sunSignAtEnd": 6,
+   "masaIndex": 6,
+   "masa": "Ashvayuja",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-10-03",
+   "pratipadaEndUtc": "2024-10-03T21:28:38.867Z"
+  },
+  {
+   "startNewMoonUtc": "2024-11-01T12:47:07.684Z",
+   "nextNewMoonUtc": "2024-12-01T06:21:26.440Z",
+   "sunSidLonAtStart": 195.386138527033,
+   "sunSignAtStart": 6,
+   "sunSignAtEnd": 7,
+   "masaIndex": 7,
+   "masa": "Kartika",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-11-02",
+   "pratipadaEndUtc": "2024-11-02T14:52:22.808Z"
+  },
+  {
+   "startNewMoonUtc": "2024-12-01T06:21:26.440Z",
+   "nextNewMoonUtc": "2024-12-30T22:26:50.073Z",
+   "sunSidLonAtStart": 225.34393796918184,
+   "sunSignAtStart": 7,
+   "sunSignAtEnd": 8,
+   "masaIndex": 8,
+   "masa": "Margashira",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-12-02",
+   "pratipadaEndUtc": "2024-12-02T07:13:52.941Z"
+  },
+  {
+   "startNewMoonUtc": "2024-12-30T22:26:50.073Z",
+   "nextNewMoonUtc": "2025-01-29T12:36:00.042Z",
+   "sunSidLonAtStart": 255.5216888846468,
+   "sunSignAtStart": 8,
+   "sunSignAtEnd": 9,
+   "masaIndex": 9,
+   "masa": "Pausha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2024-12-31",
+   "pratipadaEndUtc": "2024-12-31T21:52:26.773Z"
+  },
+  {
+   "startNewMoonUtc": "2025-01-29T12:36:00.042Z",
+   "nextNewMoonUtc": "2025-02-28T00:44:48.729Z",
+   "sunSidLonAtStart": 285.64897392183514,
+   "sunSignAtStart": 9,
+   "sunSignAtEnd": 10,
+   "masaIndex": 10,
+   "masa": "Magha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-01-30",
+   "pratipadaEndUtc": "2025-01-30T10:41:06.865Z"
+  },
+  {
+   "startNewMoonUtc": "2025-02-28T00:44:48.729Z",
+   "nextNewMoonUtc": "2025-03-29T10:57:51.246Z",
+   "sunSidLonAtStart": 315.46605808645506,
+   "sunSignAtStart": 10,
+   "sunSignAtEnd": 11,
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-02-28",
+   "pratipadaEndUtc": "2025-02-28T21:46:46.177Z"
+  },
+  {
+   "startNewMoonUtc": "2025-03-29T10:57:51.246Z",
+   "nextNewMoonUtc": "2025-04-27T19:31:12.677Z",
+   "sunSidLonAtStart": 344.7916903426632,
+   "sunSignAtStart": 11,
+   "sunSignAtEnd": 0,
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-03-30",
+   "pratipadaEndUtc": "2025-03-30T07:19:49.915Z"
+  },
+  {
+   "startNewMoonUtc": "2025-04-27T19:31:12.677Z",
+   "nextNewMoonUtc": "2025-05-27T03:02:23.297Z",
+   "sunSidLonAtStart": 13.57052503279499,
+   "sunSignAtStart": 0,
+   "sunSignAtEnd": 1,
+   "masaIndex": 1,
+   "masa": "Vaishakha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-04-28",
+   "pratipadaEndUtc": "2025-04-28T15:41:23.899Z"
+  },
+  {
+   "startNewMoonUtc": "2025-05-27T03:02:23.297Z",
+   "nextNewMoonUtc": "2025-06-25T10:31:37.134Z",
+   "sunSidLonAtStart": 41.882217035345384,
+   "sunSignAtStart": 1,
+   "sunSignAtEnd": 2,
+   "masaIndex": 2,
+   "masa": "Jyeshtha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-05-27",
+   "pratipadaEndUtc": "2025-05-27T23:32:59.805Z"
+  },
+  {
+   "startNewMoonUtc": "2025-06-25T10:31:37.134Z",
+   "nextNewMoonUtc": "2025-07-24T19:11:11.274Z",
+   "sunSidLonAtStart": 69.9153366599002,
+   "sunSignAtStart": 2,
+   "sunSignAtEnd": 3,
+   "masaIndex": 3,
+   "masa": "Ashadha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-06-26",
+   "pratipadaEndUtc": "2025-06-26T07:55:03.615Z"
+  },
+  {
+   "startNewMoonUtc": "2025-07-24T19:11:11.274Z",
+   "nextNewMoonUtc": "2025-08-23T06:06:34.163Z",
+   "sunSidLonAtStart": 97.92227009889517,
+   "sunSignAtStart": 3,
+   "sunSignAtEnd": 4,
+   "masaIndex": 4,
+   "masa": "Shravana",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-07-25",
+   "pratipadaEndUtc": "2025-07-25T17:53:27.664Z"
+  },
+  {
+   "startNewMoonUtc": "2025-08-23T06:06:34.163Z",
+   "nextNewMoonUtc": "2025-09-21T19:54:09.528Z",
+   "sunSidLonAtStart": 126.16686886000691,
+   "sunSignAtStart": 4,
+   "sunSignAtEnd": 5,
+   "masaIndex": 5,
+   "masa": "Bhadrapada",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-08-24",
+   "pratipadaEndUtc": "2025-08-24T06:18:54.659Z"
+  },
+  {
+   "startNewMoonUtc": "2025-09-21T19:54:09.528Z",
+   "nextNewMoonUtc": "2025-10-21T12:25:10.120Z",
+   "sunSidLonAtStart": 154.86848373578405,
+   "sunSignAtStart": 5,
+   "sunSignAtEnd": 6,
+   "masaIndex": 6,
+   "masa": "Ashvayuja",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-09-22",
+   "pratipadaEndUtc": "2025-09-22T21:26:33.026Z"
+  },
+  {
+   "startNewMoonUtc": "2025-10-21T12:25:10.120Z",
+   "nextNewMoonUtc": "2025-11-20T06:47:15.871Z",
+   "sunSidLonAtStart": 184.14644802508965,
+   "sunSignAtStart": 6,
+   "sunSignAtEnd": 7,
+   "masaIndex": 7,
+   "masa": "Kartika",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-10-22",
+   "pratipadaEndUtc": "2025-10-22T14:47:14.465Z"
+  },
+  {
+   "startNewMoonUtc": "2025-11-20T06:47:15.871Z",
+   "nextNewMoonUtc": "2025-12-20T01:43:22.381Z",
+   "sunSidLonAtStart": 213.97888863379197,
+   "sunSignAtStart": 7,
+   "sunSignAtEnd": 8,
+   "masaIndex": 8,
+   "masa": "Margashira",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-11-21",
+   "pratipadaEndUtc": "2025-11-21T09:17:46.815Z"
+  },
+  {
+   "startNewMoonUtc": "2025-12-20T01:43:22.381Z",
+   "nextNewMoonUtc": "2026-01-18T19:52:01.668Z",
+   "sunSidLonAtStart": 244.19454476035102,
+   "sunSignAtStart": 8,
+   "sunSignAtEnd": 9,
+   "masaIndex": 9,
+   "masa": "Pausha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2025-12-21",
+   "pratipadaEndUtc": "2025-12-21T03:41:33.225Z"
+  },
+  {
+   "startNewMoonUtc": "2026-01-18T19:52:01.668Z",
+   "nextNewMoonUtc": "2026-02-17T12:01:10.078Z",
+   "sunSidLonAtStart": 274.50928377819656,
+   "sunSignAtStart": 9,
+   "sunSignAtEnd": 10,
+   "masaIndex": 10,
+   "masa": "Magha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-01-19",
+   "pratipadaEndUtc": "2026-01-19T20:44:40.664Z"
+  },
+  {
+   "startNewMoonUtc": "2026-02-17T12:01:10.078Z",
+   "nextNewMoonUtc": "2026-03-19T01:23:29.242Z",
+   "sunSidLonAtStart": 304.604746576261,
+   "sunSignAtStart": 10,
+   "sunSignAtEnd": 11,
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-02-18",
+   "pratipadaEndUtc": "2026-02-18T11:28:04.670Z"
+  },
+  {
+   "startNewMoonUtc": "2026-03-19T01:23:29.242Z",
+   "nextNewMoonUtc": "2026-04-17T11:51:48.928Z",
+   "sunSidLonAtStart": 334.22634071778486,
+   "sunSignAtStart": 11,
+   "sunSignAtEnd": 0,
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-03-19",
+   "pratipadaEndUtc": "2026-03-19T23:22:49.179Z"
+  },
+  {
+   "startNewMoonUtc": "2026-04-17T11:51:48.928Z",
+   "nextNewMoonUtc": "2026-05-16T20:01:03.865Z",
+   "sunSidLonAtStart": 3.2568907677137333,
+   "sunSignAtStart": 0,
+   "sunSignAtEnd": 1,
+   "masaIndex": 1,
+   "masa": "Vaishakha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-04-18",
+   "pratipadaEndUtc": "2026-04-18T08:41:03.940Z"
+  },
+  {
+   "startNewMoonUtc": "2026-05-16T20:01:03.865Z",
+   "nextNewMoonUtc": "2026-06-15T02:54:11.714Z",
+   "sunSidLonAtStart": 31.734408047337148,
+   "sunSignAtStart": 1,
+   "sunSignAtEnd": 1,
+   "masaIndex": 2,
+   "masa": "Jyeshtha",
+   "isAdhika": true,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-05-17",
+   "pratipadaEndUtc": "2026-05-17T16:11:17.677Z"
+  },
+  {
+   "startNewMoonUtc": "2026-06-15T02:54:11.714Z",
+   "nextNewMoonUtc": "2026-07-14T09:43:36.424Z",
+   "sunSidLonAtStart": 59.821600295786645,
+   "sunSignAtStart": 1,
+   "sunSignAtEnd": 2,
+   "masaIndex": 2,
+   "masa": "Jyeshtha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-06-15",
+   "pratipadaEndUtc": "2026-06-15T23:01:23.437Z"
+  },
+  {
+   "startNewMoonUtc": "2026-07-14T09:43:36.424Z",
+   "nextNewMoonUtc": "2026-08-12T17:36:43.560Z",
+   "sunSidLonAtStart": 87.75620330529502,
+   "sunSignAtStart": 2,
+   "sunSignAtEnd": 3,
+   "masaIndex": 3,
+   "masa": "Ashadha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-07-15",
+   "pratipadaEndUtc": "2026-07-15T06:21:30.222Z"
+  },
+  {
+   "startNewMoonUtc": "2026-08-12T17:36:43.560Z",
+   "nextNewMoonUtc": "2026-09-11T03:27:01.053Z",
+   "sunSidLonAtStart": 115.80129826678787,
+   "sunSignAtStart": 3,
+   "sunSignAtEnd": 4,
+   "masaIndex": 4,
+   "masa": "Shravana",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-08-13",
+   "pratipadaEndUtc": "2026-08-13T15:12:01.178Z"
+  },
+  {
+   "startNewMoonUtc": "2026-09-11T03:27:01.053Z",
+   "nextNewMoonUtc": "2026-10-10T15:50:06.943Z",
+   "sunSidLonAtStart": 144.19924032475726,
+   "sunSignAtStart": 4,
+   "sunSignAtEnd": 5,
+   "masaIndex": 5,
+   "masa": "Bhadrapada",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-09-12",
+   "pratipadaEndUtc": "2026-09-12T02:16:52.942Z"
+  },
+  {
+   "startNewMoonUtc": "2026-10-10T15:50:06.943Z",
+   "nextNewMoonUtc": "2026-11-09T07:02:07.100Z",
+   "sunSidLonAtStart": 173.12731045528398,
+   "sunSignAtStart": 5,
+   "sunSignAtEnd": 6,
+   "masaIndex": 6,
+   "masa": "Ashvayuja",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-10-11",
+   "pratipadaEndUtc": "2026-10-11T16:01:34.790Z"
+  },
+  {
+   "startNewMoonUtc": "2026-11-09T07:02:07.100Z",
+   "nextNewMoonUtc": "2026-12-09T00:51:51.281Z",
+   "sunSidLonAtStart": 202.6553574176609,
+   "sunSignAtStart": 6,
+   "sunSignAtEnd": 7,
+   "masaIndex": 7,
+   "masa": "Kartika",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-11-10",
+   "pratipadaEndUtc": "2026-11-10T08:30:38.334Z"
+  },
+  {
+   "startNewMoonUtc": "2026-12-09T00:51:51.281Z",
+   "nextNewMoonUtc": "2027-01-07T20:24:25.428Z",
+   "sunSidLonAtStart": 232.7106249577806,
+   "sunSignAtStart": 7,
+   "sunSignAtEnd": 8,
+   "masaIndex": 8,
+   "masa": "Margashira",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2026-12-09",
+   "pratipadaEndUtc": "2026-12-10T03:16:32.753Z"
+  },
+  {
+   "startNewMoonUtc": "2027-01-07T20:24:25.428Z",
+   "nextNewMoonUtc": "2027-02-06T15:56:09.192Z",
+   "sunSidLonAtStart": 263.06670507751056,
+   "sunSignAtStart": 8,
+   "sunSignAtEnd": 9,
+   "masaIndex": 9,
+   "masa": "Pausha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2027-01-08",
+   "pratipadaEndUtc": "2027-01-08T23:04:03.601Z"
+  },
+  {
+   "startNewMoonUtc": "2027-02-06T15:56:09.192Z",
+   "nextNewMoonUtc": "2027-03-08T09:29:29.747Z",
+   "sunSidLonAtStart": 293.3880597199,
+   "sunSignAtStart": 9,
+   "sunSignAtEnd": 10,
+   "masaIndex": 10,
+   "masa": "Magha",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2027-02-07",
+   "pratipadaEndUtc": "2027-02-07T17:57:50.314Z"
+  },
+  {
+   "startNewMoonUtc": "2027-03-08T09:29:29.747Z",
+   "nextNewMoonUtc": "2027-04-06T23:51:08.789Z",
+   "sunSidLonAtStart": 323.34007404063226,
+   "sunSignAtStart": 10,
+   "sunSignAtEnd": 11,
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2027-03-09",
+   "pratipadaEndUtc": "2027-03-09T10:11:17.036Z"
+  },
+  {
+   "startNewMoonUtc": "2027-04-06T23:51:08.789Z",
+   "nextNewMoonUtc": "2027-05-06T10:58:37.369Z",
+   "sunSidLonAtStart": 352.71092908387453,
+   "sunSignAtStart": 11,
+   "sunSignAtEnd": 0,
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "followedByKshaya": false,
+   "firstCivilDayHyderabad": "2027-04-07",
+   "pratipadaEndUtc": "2027-04-07T22:59:03.276Z"
+  }
+ ],
+ "masaSamvatsara": [
+  {
+   "date": "2023-03-21",
+   "place": "hyderabad",
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2023-02-21",
+   "monthStartNewMoonUtc": "2023-02-20T07:05:50.725Z",
+   "ugadiOfLunarYear": "2022-04-02",
+   "lunarYear": 2022,
+   "samvatsaraIndex": 35,
+   "samvatsara": "Shubhakrit"
+  },
+  {
+   "date": "2023-03-22",
+   "place": "hyderabad",
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2023-03-22",
+   "monthStartNewMoonUtc": "2023-03-21T17:23:09.578Z",
+   "ugadiOfLunarYear": "2023-03-22",
+   "lunarYear": 2023,
+   "samvatsaraIndex": 36,
+   "samvatsara": "Shobhakrit"
+  },
+  {
+   "date": "2023-07-17",
+   "place": "hyderabad",
+   "masaIndex": 3,
+   "masa": "Ashadha",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2023-06-19",
+   "monthStartNewMoonUtc": "2023-06-18T04:37:09.078Z",
+   "ugadiOfLunarYear": "2023-03-22",
+   "lunarYear": 2023,
+   "samvatsaraIndex": 36,
+   "samvatsara": "Shobhakrit"
+  },
+  {
+   "date": "2023-07-18",
+   "place": "hyderabad",
+   "masaIndex": 4,
+   "masa": "Shravana",
+   "isAdhika": true,
+   "monthFirstCivilDay": "2023-07-18",
+   "monthStartNewMoonUtc": "2023-07-17T18:31:52.625Z",
+   "ugadiOfLunarYear": "2023-03-22",
+   "lunarYear": 2023,
+   "samvatsaraIndex": 36,
+   "samvatsara": "Shobhakrit"
+  },
+  {
+   "date": "2023-08-16",
+   "place": "hyderabad",
+   "masaIndex": 4,
+   "masa": "Shravana",
+   "isAdhika": true,
+   "monthFirstCivilDay": "2023-07-18",
+   "monthStartNewMoonUtc": "2023-07-17T18:31:52.625Z",
+   "ugadiOfLunarYear": "2023-03-22",
+   "lunarYear": 2023,
+   "samvatsaraIndex": 36,
+   "samvatsara": "Shobhakrit"
+  },
+  {
+   "date": "2023-08-17",
+   "place": "hyderabad",
+   "masaIndex": 4,
+   "masa": "Shravana",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2023-08-17",
+   "monthStartNewMoonUtc": "2023-08-16T09:38:15.151Z",
+   "ugadiOfLunarYear": "2023-03-22",
+   "lunarYear": 2023,
+   "samvatsaraIndex": 36,
+   "samvatsara": "Shobhakrit"
+  },
+  {
+   "date": "2024-04-08",
+   "place": "hyderabad",
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2024-03-11",
+   "monthStartNewMoonUtc": "2024-03-10T09:00:25.591Z",
+   "ugadiOfLunarYear": "2023-03-22",
+   "lunarYear": 2023,
+   "samvatsaraIndex": 36,
+   "samvatsara": "Shobhakrit"
+  },
+  {
+   "date": "2024-04-09",
+   "place": "hyderabad",
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2024-04-09",
+   "monthStartNewMoonUtc": "2024-04-08T18:20:54.991Z",
+   "ugadiOfLunarYear": "2024-04-09",
+   "lunarYear": 2024,
+   "samvatsaraIndex": 37,
+   "samvatsara": "Krodhi"
+  },
+  {
+   "date": "2025-03-29",
+   "place": "hyderabad",
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2025-02-28",
+   "monthStartNewMoonUtc": "2025-02-28T00:44:48.729Z",
+   "ugadiOfLunarYear": "2024-04-09",
+   "lunarYear": 2024,
+   "samvatsaraIndex": 37,
+   "samvatsara": "Krodhi"
+  },
+  {
+   "date": "2025-03-30",
+   "place": "hyderabad",
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2025-03-30",
+   "monthStartNewMoonUtc": "2025-03-29T10:57:51.246Z",
+   "ugadiOfLunarYear": "2025-03-30",
+   "lunarYear": 2025,
+   "samvatsaraIndex": 38,
+   "samvatsara": "Vishvavasu"
+  },
+  {
+   "date": "2026-03-18",
+   "place": "hyderabad",
+   "masaIndex": 11,
+   "masa": "Phalguna",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2026-02-18",
+   "monthStartNewMoonUtc": "2026-02-17T12:01:10.078Z",
+   "ugadiOfLunarYear": "2025-03-30",
+   "lunarYear": 2025,
+   "samvatsaraIndex": 38,
+   "samvatsara": "Vishvavasu"
+  },
+  {
+   "date": "2026-03-19",
+   "place": "hyderabad",
+   "masaIndex": 0,
+   "masa": "Chaitra",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2026-03-19",
+   "monthStartNewMoonUtc": "2026-03-19T01:23:29.242Z",
+   "ugadiOfLunarYear": "2026-03-19",
+   "lunarYear": 2026,
+   "samvatsaraIndex": 39,
+   "samvatsara": "Parabhava"
+  },
+  {
+   "date": "2026-05-16",
+   "place": "hyderabad",
+   "masaIndex": 1,
+   "masa": "Vaishakha",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2026-04-18",
+   "monthStartNewMoonUtc": "2026-04-17T11:51:48.928Z",
+   "ugadiOfLunarYear": "2026-03-19",
+   "lunarYear": 2026,
+   "samvatsaraIndex": 39,
+   "samvatsara": "Parabhava"
+  },
+  {
+   "date": "2026-05-17",
+   "place": "hyderabad",
+   "masaIndex": 2,
+   "masa": "Jyeshtha",
+   "isAdhika": true,
+   "monthFirstCivilDay": "2026-05-17",
+   "monthStartNewMoonUtc": "2026-05-16T20:01:03.865Z",
+   "ugadiOfLunarYear": "2026-03-19",
+   "lunarYear": 2026,
+   "samvatsaraIndex": 39,
+   "samvatsara": "Parabhava"
+  },
+  {
+   "date": "2026-06-15",
+   "place": "hyderabad",
+   "masaIndex": 2,
+   "masa": "Jyeshtha",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2026-06-15",
+   "monthStartNewMoonUtc": "2026-06-15T02:54:11.714Z",
+   "ugadiOfLunarYear": "2026-03-19",
+   "lunarYear": 2026,
+   "samvatsaraIndex": 39,
+   "samvatsara": "Parabhava"
+  },
+  {
+   "date": "2026-06-16",
+   "place": "hyderabad",
+   "masaIndex": 2,
+   "masa": "Jyeshtha",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2026-06-15",
+   "monthStartNewMoonUtc": "2026-06-15T02:54:11.714Z",
+   "ugadiOfLunarYear": "2026-03-19",
+   "lunarYear": 2026,
+   "samvatsaraIndex": 39,
+   "samvatsara": "Parabhava"
+  },
+  {
+   "date": "2026-12-09",
+   "place": "hyderabad",
+   "masaIndex": 8,
+   "masa": "Margashira",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2026-12-09",
+   "monthStartNewMoonUtc": "2026-12-09T00:51:51.281Z",
+   "ugadiOfLunarYear": "2026-03-19",
+   "lunarYear": 2026,
+   "samvatsaraIndex": 39,
+   "samvatsara": "Parabhava"
+  },
+  {
+   "date": "2027-01-01",
+   "place": "hyderabad",
+   "masaIndex": 8,
+   "masa": "Margashira",
+   "isAdhika": false,
+   "monthFirstCivilDay": "2026-12-09",
+   "monthStartNewMoonUtc": "2026-12-09T00:51:51.281Z",
+   "ugadiOfLunarYear": "2026-03-19",
+   "lunarYear": 2026,
+   "samvatsaraIndex": 39,
+   "samvatsara": "Parabhava"
+  }
+ ],
+ "adhikaChaitraYears1900to2100": [
+  1945,
+  1964,
+  2029,
+  2048,
+  2067,
+  2086
+ ],
+ "dst": [
+  {
+   "tz": "America/New_York",
+   "local": "2024-03-10T02:30",
+   "kind": "gap",
+   "fold0Utc": "2024-03-10T07:30:00Z",
+   "fold0OffsetMinutes": -300,
+   "fold1Utc": "2024-03-10T06:30:00Z",
+   "fold1OffsetMinutes": -240,
+   "expectedUtc": "2024-03-10T07:30:00Z"
+  },
+  {
+   "tz": "America/New_York",
+   "local": "2020-03-08T04:00",
+   "kind": "normal",
+   "fold0Utc": "2020-03-08T08:00:00Z",
+   "fold0OffsetMinutes": -240,
+   "fold1Utc": "2020-03-08T08:00:00Z",
+   "fold1OffsetMinutes": -240,
+   "expectedUtc": "2020-03-08T08:00:00Z"
+  },
+  {
+   "tz": "America/New_York",
+   "local": "2020-11-01T03:00",
+   "kind": "normal",
+   "fold0Utc": "2020-11-01T08:00:00Z",
+   "fold0OffsetMinutes": -300,
+   "fold1Utc": "2020-11-01T08:00:00Z",
+   "fold1OffsetMinutes": -300,
+   "expectedUtc": "2020-11-01T08:00:00Z"
+  },
+  {
+   "tz": "America/New_York",
+   "local": "2020-11-01T01:30",
+   "kind": "overlap",
+   "fold0Utc": "2020-11-01T05:30:00Z",
+   "fold0OffsetMinutes": -240,
+   "fold1Utc": "2020-11-01T06:30:00Z",
+   "fold1OffsetMinutes": -300,
+   "expectedUtc": "2020-11-01T05:30:00Z"
+  },
+  {
+   "tz": "Europe/London",
+   "local": "2005-10-30T01:30",
+   "kind": "overlap",
+   "fold0Utc": "2005-10-30T00:30:00Z",
+   "fold0OffsetMinutes": 60,
+   "fold1Utc": "2005-10-30T01:30:00Z",
+   "fold1OffsetMinutes": 0,
+   "expectedUtc": "2005-10-30T00:30:00Z"
+  },
+  {
+   "tz": "Europe/London",
+   "local": "2024-03-31T01:30",
+   "kind": "gap",
+   "fold0Utc": "2024-03-31T01:30:00Z",
+   "fold0OffsetMinutes": 0,
+   "fold1Utc": "2024-03-31T00:30:00Z",
+   "fold1OffsetMinutes": 60,
+   "expectedUtc": "2024-03-31T01:30:00Z"
+  },
+  {
+   "tz": "Asia/Kolkata",
+   "local": "2026-12-09T00:00",
+   "kind": "normal",
+   "fold0Utc": "2026-12-08T18:30:00Z",
+   "fold0OffsetMinutes": 330,
+   "fold1Utc": "2026-12-08T18:30:00Z",
+   "fold1OffsetMinutes": 330,
+   "expectedUtc": "2026-12-08T18:30:00Z"
+  },
+  {
+   "tz": "Asia/Kolkata",
+   "local": "1943-06-15T12:00",
+   "kind": "historic (war time +06:30)",
+   "fold0Utc": "1943-06-15T05:30:00Z",
+   "fold0OffsetMinutes": 390,
+   "fold1Utc": "1943-06-15T05:30:00Z",
+   "fold1OffsetMinutes": 390,
+   "expectedUtc": "1943-06-15T05:30:00Z"
+  },
+  {
+   "tz": "America/New_York",
+   "local": "1965-07-01T12:00",
+   "kind": "historic (pre-1970 US DST)",
+   "fold0Utc": "1965-07-01T16:00:00Z",
+   "fold0OffsetMinutes": -240,
+   "fold1Utc": "1965-07-01T16:00:00Z",
+   "fold1OffsetMinutes": -240,
+   "expectedUtc": "1965-07-01T16:00:00Z"
+  },
+  {
+   "tz": "Asia/Kathmandu",
+   "local": "2026-12-09T06:00",
+   "kind": "fractional +05:45",
+   "fold0Utc": "2026-12-09T00:15:00Z",
+   "fold0OffsetMinutes": 345,
+   "fold1Utc": "2026-12-09T00:15:00Z",
+   "fold1OffsetMinutes": 345,
+   "expectedUtc": "2026-12-09T00:15:00Z"
+  },
+  {
+   "tz": "Australia/Adelaide",
+   "local": "2026-04-05T02:30",
+   "kind": "overlap, fractional",
+   "fold0Utc": "2026-04-04T16:00:00Z",
+   "fold0OffsetMinutes": 630,
+   "fold1Utc": "2026-04-04T17:00:00Z",
+   "fold1OffsetMinutes": 570,
+   "expectedUtc": "2026-04-04T16:00:00Z"
+  },
+  {
+   "tz": "Australia/Adelaide",
+   "local": "2026-10-04T02:30",
+   "kind": "gap, fractional",
+   "fold0Utc": "2026-10-03T17:00:00Z",
+   "fold0OffsetMinutes": 570,
+   "fold1Utc": "2026-10-03T16:00:00Z",
+   "fold1OffsetMinutes": 630,
+   "expectedUtc": "2026-10-03T17:00:00Z"
+  },
+  {
+   "tz": "Asia/Kolkata",
+   "local": "1990-06-15T10:30",
+   "kind": "overseas-lagnam control",
+   "fold0Utc": "1990-06-15T05:00:00Z",
+   "fold0OffsetMinutes": 330,
+   "fold1Utc": "1990-06-15T05:00:00Z",
+   "fold1OffsetMinutes": 330,
+   "expectedUtc": "1990-06-15T05:00:00Z"
+  },
+  {
+   "tz": "America/New_York",
+   "local": "1990-06-15T10:30",
+   "kind": "overseas-lagnam",
+   "fold0Utc": "1990-06-15T14:30:00Z",
+   "fold0OffsetMinutes": -240,
+   "fold1Utc": "1990-06-15T14:30:00Z",
+   "fold1OffsetMinutes": -240,
+   "expectedUtc": "1990-06-15T14:30:00Z"
+  },
+  {
+   "tz": "Europe/London",
+   "local": "1990-06-15T10:30",
+   "kind": "overseas-lagnam",
+   "fold0Utc": "1990-06-15T09:30:00Z",
+   "fold0OffsetMinutes": 60,
+   "fold1Utc": "1990-06-15T09:30:00Z",
+   "fold1OffsetMinutes": 60,
+   "expectedUtc": "1990-06-15T09:30:00Z"
+  },
+  {
+   "tz": "Australia/Sydney",
+   "local": "1990-06-15T10:30",
+   "kind": "overseas-lagnam",
+   "fold0Utc": "1990-06-15T00:30:00Z",
+   "fold0OffsetMinutes": 600,
+   "fold1Utc": "1990-06-15T00:30:00Z",
+   "fold1OffsetMinutes": 600,
+   "expectedUtc": "1990-06-15T00:30:00Z"
+  },
+  {
+   "tz": "Asia/Singapore",
+   "local": "1990-06-15T10:30",
+   "kind": "overseas-lagnam",
+   "fold0Utc": "1990-06-15T02:30:00Z",
+   "fold0OffsetMinutes": 480,
+   "fold1Utc": "1990-06-15T02:30:00Z",
+   "fold1OffsetMinutes": 480,
+   "expectedUtc": "1990-06-15T02:30:00Z"
+  }
+ ],
+ "nodeSweep2000to2030": {
+  "columns": [
+   "jdUt",
+   "trueNodeTrop",
+   "meanNodeTrop"
+  ],
+  "rows": [
+   [
+    2451544.5,
+    123.97879600206227,
+    125.06712306941505
+   ],
+   [
+    2451573.7,
+    123.69066492212382,
+    123.52105373575172
+   ],
+   [
+    2451602.9,
+    123.17147444134977,
+    121.97465086253044
+   ],
+   [
+    2451632.1,
+    121.25215753234414,
+    120.4280238862973
+   ],
+   [
+    2451661.3,
+    118.30837229822247,
+    118.88148676164276
+   ],
+   [
+    2451690.5,
+    115.85340869114836,
+    117.33523667805403
+   ],
+   [
+    2451719.7,
+    114.77745073480381,
+    115.78919382766395
+   ],
+   [
+    2451748.9,
+    114.58558528897085,
+    114.24310054393958
+   ],
+   [
+    2451778.1,
+    114.06075469406048,
+    112.69675288872888
+   ],
+   [
+    2451807.3,
+    112.24782246256046,
+    111.15017820848408
+   ],
+   [
+    2451836.5,
+    109.34957699389248,
+    109.60362441657448
+   ],
+   [
+    2451865.7,
+    106.78540880773667,
+    108.0573515778537
+   ],
+   [
+    2451894.9,
+    105.65376930510246,
+    106.51137681745817
+   ],
+   [
+    2451924.1,
+    105.47756396846577,
+    104.96542356163484
+   ],
+   [
+    2451953.3,
+    104.78193576534008,
+    103.4191809954508
+   ],
+   [
+    2451982.5,
+    102.56252854708765,
+    101.87262311268478
+   ],
+   [
+    2452011.7,
+    99.46731970136514,
+    100.32602841516615
+   ],
+   [
+    2452040.9,
+    97.15954412315325,
+    98.77969417787554
+   ],
+   [
+    2452070.1,
+    96.36667068542815,
+    97.23366811041677
+   ],
+   [
+    2452099.3,
+    96.34182022236705,
+    95.68772966630289
+   ],
+   [
+    2452128.5,
+    95.73071099052152,
+    94.14158481312015
+   ],
+   [
+    2452157.7,
+    93.62684895968495,
+    92.59510693528439
+   ],
+   [
+    2452186.9,
+    90.49080265728055,
+    91.04845813597768
+   ],
+   [
+    2452216.1,
+    87.99302292146798,
+    89.50198406976043
+   ],
+   [
+    2452245.3,
+    87.14652537566465,
+    87.95591502321642
+   ],
+   [
+    2452274.5,
+    87.19063174517336,
+    86.41011695686664
+   ],
+   [
+    2452303.7,
+    86.47129347103761,
+    84.86418616658322
+   ],
+   [
+    2452332.9,
+    84.03897172158595,
+    83.31784657424566
+   ],
+   [
+    2452362.1,
+    80.78634165266287,
+    81.77122284298574
+   ],
+   [
+    2452391.3,
+    78.50869258028702,
+    80.22469392252432
+   ],
+   [
+    2452420.5,
+    77.83050245940531,
+    78.67852184280802
+   ],
+   [
+    2452449.7,
+    77.87435882063363,
+    77.13263913628354
+   ],
+   [
+    2452478.9,
+    77.25353102753202,
+    75.58673955230762
+   ],
+   [
+    2452508.1,
+    75.11565227949832,
+    74.04054374967389
+   ],
+   [
+    2452537.3,
+    72.00066038538709,
+    72.49402709632612
+   ],
+   [
+    2452566.5,
+    69.55722331349047,
+    70.9474492141872
+   ],
+   [
+    2452595.7,
+    68.71476452689821,
+    69.4011434775973
+   ],
+   [
+    2452624.9,
+    68.69856486677898,
+    67.8552062599346
+   ],
+   [
+    2452654.1,
+    67.88705598080384,
+    66.30938383274015
+   ],
+   [
+    2452683.3,
+    65.40776501960069,
+    64.76332209521453
+   ],
+   [
+    2452712.5,
+    62.24655383625544,
+    63.216925865091156
+   ],
+   [
+    2452741.7,
+    60.14131062506268,
+    61.670422574321734
+   ],
+   [
+    2452770.9,
+    59.50770822822005,
+    60.124102514829055
+   ],
+   [
+    2452800.1,
+    59.367956170466364,
+    58.57806006058192
+   ],
+   [
+    2452829.3,
+    58.46988279703225,
+    57.032153635614655
+   ],
+   [
+    2452858.5,
+    56.25001557057326,
+    55.48614118861765
+   ],
+   [
+    2452887.7,
+    53.39156353270147,
+    53.93987000798077
+   ],
+   [
+    2452916.9,
+    51.2829384393169,
+    52.39341397126315
+   ],
+   [
+    2452946.1,
+    50.53266719417394,
+    50.847040559713875
+   ],
+   [
+    2452975.3,
+    50.34396230432667,
+    49.30097000792173
+   ],
+   [
+    2453004.5,
+    49.26203996025723,
+    47.75512634449295
+   ],
+   [
+    2453033.7,
+    46.620364066616666,
+    46.20918778136254
+   ],
+   [
+    2453062.9,
+    43.55021445813253,
+    44.6629291575877
+   ],
+   [
+    2453092.1,
+    41.707868051706726,
+    43.116460711682784
+   ],
+   [
+    2453121.3,
+    41.25435704859673,
+    41.57009337602054
+   ],
+   [
+    2453150.5,
+    41.00727145780716,
+    40.024020219573785
+   ],
+   [
+    2453179.7,
+    39.713647866811186,
+    38.47815279804393
+   ],
+   [
+    2453208.9,
+    37.11317541581517,
+    36.93222029265832
+   ],
+   [
+    2453238.1,
+    34.27394376965176,
+    35.3860097550605
+   ],
+   [
+    2453267.3,
+    32.54484358843055,
+    33.839555703741496
+   ],
+   [
+    2453296.5,
+    32.137896990344025,
+    32.29312973833785
+   ],
+   [
+    2453325.7,
+    31.989908196700227,
+    30.747012436531335
+   ],
+   [
+    2453354.9,
+    30.656476863150665,
+    29.20121691921323
+   ],
+   [
+    2453384.1,
+    27.726291828882417,
+    27.655440853633458
+   ],
+   [
+    2453413.3,
+    24.62331909933098,
+    26.10934874171645
+   ],
+   [
+    2453442.5,
+    22.98638452075857,
+    24.56290894119585
+   ],
+   [
+    2453471.7,
+    22.75405569575407,
+    23.016414898965053
+   ],
+   [
+    2453500.9,
+    22.573447933633705,
+    21.470188634986457
+   ],
+   [
+    2453530.1,
+    21.156461930744317,
+    19.924296443109686
+   ],
+   [
+    2453559.3,
+    18.352861583208746,
+    18.378518529637052
+   ],
+   [
+    2453588.5,
+    15.433965042398064,
+    16.832543354010877
+   ],
+   [
+    2453617.7,
+    13.833764608357155,
+    15.286217610797232
+   ],
+   [
+    2453646.9,
+    13.622313194232438,
+    13.739682214172378
+   ],
+   [
+    2453676.1,
+    13.56859861403772,
+    12.193283419692477
+   ],
+   [
+    2453705.3,
+    12.193075684419767,
+    10.647280500692725
+   ],
+   [
+    2453734.5,
+    9.181925774066304,
+    9.101580473032529
+   ],
+   [
+    2453763.7,
+    6.088984613004832,
+    7.555797840568179
+   ],
+   [
+    2453792.9,
+    4.539634830511764,
+    6.009628997189948
+   ],
+   [
+    2453822.1,
+    4.35631762931902,
+    4.463145566719902
+   ],
+   [
+    2453851.3,
+    4.1359489551032675,
+    2.9166982040569778
+   ],
+   [
+    2453880.5,
+    2.6553404120097928,
+    1.3705716929777962
+   ],
+   [
+    2453909.7,
+    359.89263012236637,
+    359.8247466328635
+   ],
+   [
+    2453938.9,
+    357.1178375984354,
+    358.2789454846153
+   ],
+   [
+    2453968.1,
+    355.618655364687,
+    356.7328798210895
+   ],
+   [
+    2453997.3,
+    355.3759115620724,
+    355.186492351189
+   ],
+   [
+    2454026.5,
+    355.19305084937054,
+    353.64001275351666
+   ],
+   [
+    2454055.7,
+    353.7158597216977,
+    352.0937667247283
+   ],
+   [
+    2454084.9,
+    350.7525276032634,
+    350.54786732124336
+   ],
+   [
+    2454114.1,
+    347.8322863595245,
+    349.00208618547384
+   ],
+   [
+    2454143.3,
+    346.3977075103975,
+    347.4560843647929
+   ],
+   [
+    2454172.5,
+    346.1144935702274,
+    345.9097663704057
+   ],
+   [
+    2454201.7,
+    345.57091031125526,
+    344.36335051601674
+   ],
+   [
+    2454230.9,
+    343.7285655593824,
+    342.8171128361824
+   ],
+   [
+    2454260.1,
+    340.91412413905323,
+    341.2711300650803
+   ],
+   [
+    2454289.3,
+    338.46832222637335,
+    339.7252530786143
+   ],
+   [
+    2454318.5,
+    337.2933986825112,
+    338.1792563755433
+   ],
+   [
+    2454347.7,
+    337.0674593015656,
+    336.6330147576211
+   ],
+   [
+    2454376.9,
+    336.6286161249144,
+    335.0866104752423
+   ],
+   [
+    2454406.1,
+    334.8591446041824,
+    333.54029444212875
+   ],
+   [
+    2454435.3,
+    331.8088312147076,
+    331.99426873152123
+   ],
+   [
+    2454464.5,
+    329.05862949429047,
+    330.4484534048661
+   ],
+   [
+    2454493.7,
+    327.86368503293096,
+    328.9025295851914
+   ],
+   [
+    2454522.9,
+    327.66925490873115,
+    327.35627301746814
+   ],
+   [
+    2454552.1,
+    326.94890917270857,
+    325.8097970160685
+   ],
+   [
+    2454581.3,
+    324.7445519173169,
+    324.2634236580149
+   ],
+   [
+    2454610.5,
+    321.6971794862256,
+    322.71735982994164
+   ],
+   [
+    2454639.7,
+    319.3882908566619,
+    321.1715205302905
+   ],
+   [
+    2454668.9,
+    318.5576731374229,
+    319.62562006504345
+   ],
+   [
+    2454698.1,
+    318.5493185850937,
+    318.0794184726138
+   ],
+   [
+    2454727.3,
+    318.02513521677736,
+    316.53293177218995
+   ],
+   [
+    2454756.5,
+    315.986687778188,
+    314.986443203613
+   ],
+   [
+    2454785.7,
+    312.8045710609725,
+    313.4402724696913
+   ],
+   [
+    2454814.9,
+    310.20859188743174,
+    311.8944648620433
+   ],
+   [
+    2454844.1,
+    309.29025064439855,
+    310.34871040597426
+   ],
+   [
+    2454873.3,
+    309.2830215230628,
+    308.8026330740678
+   ],
+   [
+    2454902.5,
+    308.57957026690525,
+    307.25616604539834
+   ],
+   [
+    2454931.7,
+    306.26774395977617,
+    305.7096010705635
+   ],
+   [
+    2454960.9,
+    303.1482969701934,
+    304.1632877750324
+   ],
+   [
+    2454990.1,
+    300.8996533804637,
+    302.61732485708774
+   ],
+   [
+    2455019.3,
+    300.1898213010128,
+    301.07150807034435
+   ],
+   [
+    2455048.5,
+    300.2638407215171,
+    299.52551805474167
+   ],
+   [
+    2455077.7,
+    299.72872495338464,
+    297.9791765133408
+   ],
+   [
+    2455106.9,
+    297.63069033707296,
+    296.4325957316503
+   ],
+   [
+    2455136.1,
+    294.47272244827263,
+    294.8861079616889
+   ],
+   [
+    2455165.3,
+    291.99113352832074,
+    293.33998637949105
+   ],
+   [
+    2455194.5,
+    291.14056096844536,
+    291.7941735436288
+   ],
+   [
+    2455223.7,
+    291.0635808379647,
+    290.24831520319054
+   ],
+   [
+    2455252.9,
+    290.19473741018453,
+    288.70210814609504
+   ],
+   [
+    2455282.1,
+    287.7822487514637,
+    287.15559016629834
+   ],
+   [
+    2455311.3,
+    284.7426309176575,
+    285.60907209524237
+   ],
+   [
+    2455340.5,
+    282.6567353903077,
+    284.0628292702719
+   ],
+   [
+    2455369.7,
+    281.9886149257761,
+    282.5168695322131
+   ],
+   [
+    2455398.9,
+    281.9262511768017,
+    280.9709501864369
+   ],
+   [
+    2455428.1,
+    281.1864344247021,
+    279.4247952291014
+   ],
+   [
+    2455457.3,
+    278.98924498689473,
+    277.878333576973
+   ],
+   [
+    2455486.5,
+    275.93420008148263,
+    276.3317720542046
+   ],
+   [
+    2455515.7,
+    273.62752917469703,
+    274.7854234100173
+   ],
+   [
+    2455544.9,
+    272.81976125200026,
+    273.23940356388863
+   ],
+   [
+    2455574.1,
+    272.55837781109165,
+    271.69349336475716
+   ],
+   [
+    2455603.3,
+    271.3147358039586,
+    270.14735857203635
+   ],
+   [
+    2455632.5,
+    268.6027608510734,
+    268.60090605517246
+   ],
+   [
+    2455661.7,
+    265.6318676717367,
+    267.0543625684352
+   ],
+   [
+    2455690.9,
+    263.8879784068297,
+    265.50801409758253
+   ],
+   [
+    2455720.1,
+    263.45367939931594,
+    263.96193136920914
+   ],
+   [
+    2455749.3,
+    263.28313138168585,
+    262.4159402583091
+   ],
+   [
+    2455778.5,
+    262.1943520116869,
+    260.8697964942431
+   ],
+   [
+    2455807.7,
+    259.7417893737337,
+    259.3233850340784
+   ],
+   [
+    2455836.9,
+    256.7982883895651,
+    257.7768154335096
+   ],
+   [
+    2455866.1,
+    254.83298907846083,
+    256.2303558432459
+   ],
+   [
+    2455895.3,
+    254.2878869547638,
+    254.68420763018128
+   ],
+   [
+    2455924.5,
+    254.07398946144403,
+    253.13827964653183
+   ],
+   [
+    2455953.7,
+    252.67877920605756,
+    251.5922355983819
+   ],
+   [
+    2455982.9,
+    249.75964538092794,
+    250.04583347932734
+   ],
+   [
+    2456012.1,
+    246.76054322944455,
+    248.49918194598678
+   ],
+   [
+    2456041.3,
+    245.22592055357663,
+    246.9526192042822
+   ],
+   [
+    2456070.5,
+    245.04900203190545,
+    245.40637997832366
+   ],
+   [
+    2456099.7,
+    244.95594835014242,
+    243.86039926690648
+   ],
+   [
+    2456128.9,
+    243.6909743739715,
+    242.31438710763803
+   ],
+   [
+    2456158.1,
+    240.99401041439273,
+    240.76807300268533
+   ],
+   [
+    2456187.3,
+    238.05291207724275,
+    239.22143474212015
+   ],
+   [
+    2456216.5,
+    236.35082310901657,
+    237.67474255509183
+   ],
+   [
+    2456245.7,
+    236.05748670563426,
+    236.1283482884925
+   ],
+   [
+    2456274.9,
+    235.94116833795812,
+    234.58235156048428
+   ],
+   [
+    2456304.1,
+    234.50636199096817,
+    233.03646697603182
+   ],
+   [
+    2456333.3,
+    231.50748916483855,
+    231.490289741692
+   ],
+   [
+    2456362.5,
+    228.48648557093702,
+    229.94370237172717
+   ],
+   [
+    2456391.7,
+    226.9968962977733,
+    228.39697051114103
+   ],
+   [
+    2456420.9,
+    226.86393984231356,
+    226.85045652938513
+   ],
+   [
+    2456450.1,
+    226.7436297220289,
+    225.30429181880817
+   ],
+   [
+    2456479.3,
+    225.38820545918503,
+    223.7582989615647
+   ],
+   [
+    2456508.5,
+    222.63339859956116,
+    222.21216545487195
+   ],
+   [
+    2456537.7,
+    219.73474814749085,
+    220.66570017427836
+   ],
+   [
+    2456566.9,
+    218.09653554003842,
+    219.11899221277383
+   ],
+   [
+    2456596.1,
+    217.76230966763063,
+    217.5723537707584
+   ],
+   [
+    2456625.3,
+    217.48126725838546,
+    216.02605297406745
+   ],
+   [
+    2456654.5,
+    215.84798968094506,
+    214.48004499878473
+   ],
+   [
+    2456683.7,
+    212.80557829843323,
+    212.93399909989128
+   ],
+   [
+    2456712.9,
+    209.94930331898652,
+    211.38763407796833
+   ],
+   [
+    2456742.1,
+    208.59435175288624,
+    209.84099142600712
+   ],
+   [
+    2456771.3,
+    208.3783533222547,
+    208.29435885927293
+   ],
+   [
+    2456800.5,
+    207.9935227173843,
+    206.74797983114016
+   ],
+   [
+    2456829.7,
+    206.4038371372078,
+    205.20185196190397
+   ],
+   [
+    2456858.9,
+    203.66505042749034,
+    203.65575058350595
+   ],
+   [
+    2456888.1,
+    201.01052399224474,
+    202.1094248804532
+   ],
+   [
+    2456917.3,
+    199.58331546396997,
+    200.56281620361995
+   ],
+   [
+    2456946.5,
+    199.24225017759488,
+    199.0161287158628
+   ],
+   [
+    2456975.7,
+    198.7475069840417,
+    197.4696655475713
+   ],
+   [
+    2457004.9,
+    196.84225660183057,
+    195.9235322910616
+   ],
+   [
+    2457034.1,
+    193.70658004003258,
+    194.37749861278402
+   ],
+   [
+    2457063.3,
+    191.07534832827437,
+    192.83121960164567
+   ],
+   [
+    2457092.5,
+    190.05574787551708,
+    191.28460257242332
+   ],
+   [
+    2457121.7,
+    189.95495547389822,
+    189.73789541602042
+   ],
+   [
+    2457150.9,
+    189.3353203284101,
+    188.19141565942624
+   ],
+   [
+    2457180.1,
+    187.35304444790373,
+    186.6452460113058
+   ],
+   [
+    2457209.3,
+    184.4815504542117,
+    185.09918480246435
+   ],
+   [
+    2457238.5,
+    182.11044340591837,
+    183.55294183311486
+   ],
+   [
+    2457267.7,
+    181.10348191275247,
+    182.00638446780465
+   ],
+   [
+    2457296.9,
+    180.99183536097644,
+    180.45965039040763
+   ],
+   [
+    2457326.1,
+    180.4539845385578,
+    178.9130510886269
+   ],
+   [
+    2457355.3,
+    178.3667496729012,
+    177.36680964489267
+   ],
+   [
+    2457384.5,
+    175.11978479595467,
+    175.82082588053305
+   ],
+   [
+    2457413.7,
+    172.56625357441004,
+    174.27473479975492
+   ],
+   [
+    2457442.9,
+    171.7497058041316,
+    172.72826399822193
+   ],
+   [
+    2457472.1,
+    171.81635440422656,
+    171.1815089385435
+   ],
+   [
+    2457501.3,
+    171.17017386571806,
+    169.63481998751743
+   ],
+   [
+    2457530.5,
+    168.96033238034389,
+    168.0884605310538
+   ],
+   [
+    2457559.7,
+    165.89808634169623,
+    166.54239312774095
+   ],
+   [
+    2457588.9,
+    163.56793490019797,
+    164.9963379369328
+   ],
+   [
+    2457618.1,
+    162.74299668663986,
+    163.45000826943163
+   ],
+   [
+    2457647.3,
+    162.75704762562373,
+    161.90334474489174
+   ],
+   [
+    2457676.5,
+    162.19502940618892,
+    160.35658379362278
+   ],
+   [
+    2457705.7,
+    160.00372644466137,
+    158.8100792886552
+   ],
+   [
+    2457734.9,
+    156.71322846067815,
+    157.26397564699758
+   ],
+   [
+    2457764.1,
+    154.19201192356115,
+    155.7180363363814
+   ],
+   [
+    2457793.3,
+    153.38247678446604,
+    154.1718621323636
+   ],
+   [
+    2457822.5,
+    153.38960442375233,
+    152.625296595795
+   ],
+   [
+    2457851.7,
+    152.65134333854581,
+    151.07856247588055
+   ],
+   [
+    2457880.9,
+    150.378228198653,
+    149.53200818719594
+   ],
+   [
+    2457910.1,
+    147.3369206753142,
+    147.98578110569005
+   ],
+   [
+    2457939.3,
+    145.0910262213261,
+    146.4397320657624
+   ],
+   [
+    2457968.5,
+    144.28743104273963,
+    144.8935710878855
+   ],
+   [
+    2457997.7,
+    144.17511681577494,
+    143.34711386645958
+   ],
+   [
+    2458026.9,
+    143.39864543371056,
+    141.80043899409083
+   ],
+   [
+    2458056.1,
+    141.10174694084304,
+    140.2538364119854
+   ],
+   [
+    2458085.3,
+    137.96192865570612,
+    138.7075522065073
+   ],
+   [
+    2458114.5,
+    135.70872542418078,
+    137.16153266486555
+   ],
+   [
+    2458143.7,
+    134.9911652587612,
+    135.61545893514878
+   ],
+   [
+    2458172.9,
+    134.7870202929337,
+    134.06908047421229
+   ],
+   [
+    2458202.1,
+    133.68449716221443,
+    132.52246836612113
+   ],
+   [
+    2458231.3,
+    131.23282778013174,
+    130.97590856330348
+   ],
+   [
+    2458260.5,
+    128.40306634428512,
+    129.42960703720956
+   ],
+   [
+    2458289.7,
+    126.53735811813445,
+    127.88352447669581
+   ],
+   [
+    2458318.9,
+    125.94572991335414,
+    126.33743460940718
+   ],
+   [
+    2458348.1,
+    125.75520745240524,
+    124.79111462491403
+   ],
+   [
+    2458377.3,
+    124.7141320809549,
+    123.24453378118588
+   ],
+   [
+    2458406.5,
+    122.22204936899314,
+    121.69790567539471
+   ],
+   [
+    2458435.7,
+    119.1653403938211,
+    120.15152653763519
+   ],
+   [
+    2458464.9,
+    117.20124143325667,
+    118.60548874853339
+   ],
+   [
+    2458494.1,
+    116.74692894748023,
+    117.05954750924481
+   ],
+   [
+    2458523.3,
+    116.57810737149916,
+    115.51334363707852
+   ],
+   [
+    2458552.5,
+    115.18361584266782,
+    113.96677799674842
+   ],
+   [
+    2458581.7,
+    112.33185659255987,
+    112.42011081381654
+   ],
+   [
+    2458610.9,
+    109.43322590795036,
+    110.87368930165388
+   ],
+   [
+    2458640.1,
+    107.8768269505634,
+    109.32762189445316
+   ],
+   [
+    2458669.3,
+    107.6139679489737,
+    107.78170149228558
+   ],
+   [
+    2458698.5,
+    107.51101199622973,
+    106.23559862756719
+   ],
+   [
+    2458727.7,
+    106.31005466041856,
+    104.68914238274442
+   ],
+   [
+    2458756.9,
+    103.59591058973507,
+    103.14247032234464
+   ],
+   [
+    2458786.1,
+    100.48979058827354,
+    101.5959286061146
+   ],
+   [
+    2458815.3,
+    98.66457075691612,
+    100.04977629312481
+   ],
+   [
+    2458844.5,
+    98.38352601037674,
+    98.50392596788349
+   ],
+   [
+    2458873.7,
+    98.31379878447378,
+    96.95799858933974
+   ],
+   [
+    2458902.9,
+    96.88192758651586,
+    95.41169112753191
+   ],
+   [
+    2458932.1,
+    93.87661775895242,
+    93.86507133608538
+   ],
+   [
+    2458961.3,
+    90.86024176261128,
+    92.3184824528967
+   ],
+   [
+    2458990.5,
+    89.32279076371711,
+    90.7722045070857
+   ],
+   [
+    2459019.7,
+    89.12158440255827,
+    89.22623008430533
+   ],
+   [
+    2459048.9,
+    88.99890220418973,
+    87.68030594226288
+   ],
+   [
+    2459078.1,
+    87.70451162624906,
+    86.13415112091802
+   ],
+   [
+    2459107.3,
+    84.96683844013087,
+    84.58768196861189
+   ],
+   [
+    2459136.5,
+    81.97846079904521,
+    83.04109170225487
+   ],
+   [
+    2459165.7,
+    80.26512493745736,
+    81.49470619350822
+   ],
+   [
+    2459194.9,
+    79.94389037836693,
+    79.94868875239794
+   ],
+   [
+    2459224.1,
+    79.72115831152824,
+    78.40285643448547
+   ],
+   [
+    2459253.3,
+    78.18968672234196,
+    76.85684555952729
+   ],
+   [
+    2459282.5,
+    75.26872715889084,
+    75.31048400239446
+   ],
+   [
+    2459311.7,
+    72.44293210774079,
+    73.76394930754634
+   ],
+   [
+    2459340.9,
+    71.00883889040269,
+    72.21755794776814
+   ],
+   [
+    2459370.1,
+    70.742741509676,
+    70.67145788985069
+   ],
+   [
+    2459399.3,
+    70.41244332527822,
+    69.12552361261304
+   ],
+   [
+    2459428.5,
+    68.89901295867122,
+    67.57949153391687
+   ],
+   [
+    2459457.7,
+    66.15918425389552,
+    66.03319092732887
+   ],
+   [
+    2459486.9,
+    63.44516302366573,
+    64.48669660916924
+   ],
+   [
+    2459516.1,
+    62.01287692029142,
+    62.94028281326206
+   ],
+   [
+    2459545.3,
+    61.7019333197956,
+    61.39417872538346
+   ],
+   [
+    2459574.5,
+    61.170027686547414,
+    59.84832068483713
+   ],
+   [
+    2459603.7,
+    59.22490380886836,
+    58.30238882122963
+   ],
+   [
+    2459632.9,
+    56.18215920201119,
+    56.756142978661906
+   ],
+   [
+    2459662.1,
+    53.67175763789501,
+    55.20967624260431
+   ],
+   [
+    2459691.3,
+    52.63922283924281,
+    53.66329155616273
+   ],
+   [
+    2459720.5,
+    52.49582780159784,
+    52.11718563126382
+   ],
+   [
+    2459749.7,
+    51.9552543976088,
+    50.57129056776265
+   ],
+   [
+    2459778.9,
+    50.100562103862615,
+    49.02536160700305
+   ],
+   [
+    2459808.1,
+    47.202303816155045,
+    47.47918070185634
+   ],
+   [
+    2459837.3,
+    44.6390940479228,
+    45.93273263404763
+   ],
+   [
+    2459866.5,
+    43.491229199712905,
+    44.38624345373293
+   ],
+   [
+    2459895.7,
+    43.37375666612883,
+    42.84001720943853
+   ],
+   [
+    2459924.9,
+    42.820585720178705,
+    41.29415123843525
+   ],
+   [
+    2459954.1,
+    40.62286780359001,
+    39.74839753802422
+   ],
+   [
+    2459983.3,
+    37.30030993956478,
+    38.202379005763746
+   ],
+   [
+    2460012.5,
+    34.78967744552449,
+    36.655971577168096
+   ],
+   [
+    2460041.7,
+    34.00430763025394,
+    35.10942505540165
+   ],
+   [
+    2460070.9,
+    34.05788914961018,
+    33.563105316091885
+   ],
+   [
+    2460100.1,
+    33.47194633156184,
+    32.01715929093151
+   ],
+   [
+    2460129.3,
+    31.394743292161895,
+    30.471407199409153
+   ],
+   [
+    2460158.5,
+    28.360658416104368,
+    28.925506559176505
+   ],
+   [
+    2460187.7,
+    25.88201985573992,
+    27.379239357031278
+   ],
+   [
+    2460216.9,
+    24.909137238921122,
+    25.832705100070925
+   ],
+   [
+    2460246.1,
+    24.916014289620048,
+    24.286255695675713
+   ],
+   [
+    2460275.3,
+    24.41316997358753,
+    22.74019103901812
+   ],
+   [
+    2460304.5,
+    22.22953205061085,
+    21.194462967952145
+   ],
+   [
+    2460333.7,
+    18.91541498047335,
+    19.648700409963983
+   ],
+   [
+    2460362.9,
+    16.422496419965444,
+    18.10257414778311
+   ],
+   [
+    2460392.1,
+    15.637766942765362,
+    16.556114743082524
+   ],
+   [
+    2460421.3,
+    15.63705227557227,
+    15.009645253600405
+   ],
+   [
+    2460450.5,
+    14.943236380577343,
+    13.46345235310513
+   ],
+   [
+    2460479.7,
+    12.795690778315885,
+    11.9175530311649
+   ],
+   [
+    2460508.9,
+    9.851826673561286,
+    10.371721112790661
+   ],
+   [
+    2460538.1,
+    7.578800157627029,
+    8.825691185532305
+   ],
+   [
+    2460567.3,
+    6.708476952370202,
+    7.279373337419742
+   ],
+   [
+    2460596.5,
+    6.582385468425421,
+    5.732932584310913
+   ],
+   [
+    2460625.7,
+    5.813405518407119,
+    4.186662210920395
+   ],
+   [
+    2460654.9,
+    3.5194541445054854,
+    2.6407178300043563
+   ],
+   [
+    2460684.1,
+    0.4061557649374415,
+    1.094944623013127
+   ],
+   [
+    2460713.3,
+    358.18153787280323,
+    359.5490152514506
+   ],
+   [
+    2460742.5,
+    357.4617701782991,
+    358.00276592502706
+   ],
+   [
+    2460771.7,
+    357.2915782354406,
+    356.4563525393678
+   ],
+   [
+    2460800.9,
+    356.3025270870086,
+    354.9100664296005
+   ],
+   [
+    2460830.1,
+    353.9425668021078,
+    353.36404631193653
+   ],
+   [
+    2460859.3,
+    351.06634101502203,
+    351.8181727717848
+   ],
+   [
+    2460888.5,
+    349.0701088016102,
+    350.27219403423476
+   ],
+   [
+    2460917.7,
+    348.3939209651735,
+    348.72594866557114
+   ],
+   [
+    2460946.9,
+    348.18691232230924,
+    347.17951570891705
+   ],
+   [
+    2460976.1,
+    347.07259193669097,
+    345.63317082962357
+   ],
+   [
+    2461005.3,
+    344.40640349270274,
+    344.0871437950108
+   ],
+   [
+    2461034.5,
+    341.25908772455136,
+    342.5413666318013
+   ],
+   [
+    2461063.7,
+    339.3602089211471,
+    340.9955038507285
+   ],
+   [
+    2461092.9,
+    338.96337243786365,
+    339.4492961737806
+   ],
+   [
+    2461122.1,
+    338.8068571696708,
+    337.9028382404226
+   ],
+   [
+    2461151.3,
+    337.5183796372035,
+    336.3564630596219
+   ],
+   [
+    2461180.5,
+    334.83184100018843,
+    334.8103966257863
+   ],
+   [
+    2461209.7,
+    331.9355127470616,
+    333.2645681273852
+   ],
+   [
+    2461238.9,
+    330.2044282748714,
+    331.7187039952928
+   ],
+   [
+    2461268.1,
+    329.7961758122522,
+    330.1725606761275
+   ],
+   [
+    2461297.3,
+    329.69798954719255,
+    328.6261169550625
+   ],
+   [
+    2461326.5,
+    328.5369208260878,
+    327.07961018014146
+   ],
+   [
+    2461355.7,
+    325.7511179491603,
+    325.53336560647267
+   ],
+   [
+    2461384.9,
+    322.54127984466896,
+    323.98750238535945
+   ],
+   [
+    2461414.1,
+    320.73717605557175,
+    322.4417809690305
+   ],
+   [
+    2461443.3,
+    320.5246082535665,
+    320.89580859530844
+   ],
+   [
+    2461472.5,
+    320.4617212695329,
+    319.34942860827164
+   ],
+   [
+    2461501.7,
+    319.0785134229631,
+    317.8028654204362
+   ],
+   [
+    2461530.9,
+    316.24536697942244,
+    316.2564874699762
+   ],
+   [
+    2461560.1,
+    313.3573297156683,
+    314.71047355876624
+   ],
+   [
+    2461589.3,
+    311.7777677245202,
+    313.1646850646591
+   ],
+   [
+    2461618.5,
+    311.49104262452573,
+    311.61879644866855
+   ],
+   [
+    2461647.7,
+    311.3924142440419,
+    310.07256187842177
+   ],
+   [
+    2461676.9,
+    310.1866227471868,
+    308.5260298465884
+   ],
+   [
+    2461706.1,
+    307.4552215197159,
+    306.97952639705477
+   ],
+   [
+    2461735.3,
+    304.38412323057656,
+    305.4333732889232
+   ],
+   [
+    2461764.5,
+    302.6390910465783,
+    303.88756672883983
+   ],
+   [
+    2461793.7,
+    302.3692316795511,
+    302.34176134316164
+   ],
+   [
+    2461822.9,
+    302.182838163098,
+    300.7956184121324
+   ],
+   [
+    2461852.1,
+    300.6599780118369,
+    299.2491399261741
+   ],
+   [
+    2461881.3,
+    297.77614813382536,
+    297.70262703230685
+   ],
+   [
+    2461910.5,
+    294.99176324635994,
+    296.1563622644424
+   ],
+   [
+    2461939.7,
+    293.5398534132938,
+    294.61037171544
+   ],
+   [
+    2461968.9,
+    293.2119142645846,
+    293.06444376705286
+   ],
+   [
+    2461998.1,
+    292.8540051413578,
+    291.51832705877706
+   ],
+   [
+    2462027.3,
+    291.32486157700345,
+    289.97193969087715
+   ],
+   [
+    2462056.5,
+    288.5100489866974,
+    288.4254434107235
+   ],
+   [
+    2462085.7,
+    285.71177679362347,
+    286.87911543876015
+   ],
+   [
+    2462114.9,
+    284.2553115516425,
+    285.33309173632006
+   ],
+   [
+    2462144.1,
+    283.9745782603574,
+    283.7872116515663
+   ],
+   [
+    2462173.3,
+    283.5087082457623,
+    282.2411619939184
+   ],
+   [
+    2462202.5,
+    281.66828775311683,
+    280.69479869852285
+   ],
+   [
+    2462231.7,
+    278.6826132510131,
+    279.1482863946738
+   ],
+   [
+    2462260.9,
+    276.08501139486054,
+    277.60191241975
+   ],
+   [
+    2462290.1,
+    274.90232800175215,
+    276.05580593705037
+   ],
+   [
+    2462319.3,
+    274.6770135966226,
+    274.50983792874365
+   ],
+   [
+    2462348.5,
+    274.16455169973744,
+    272.9637494793572
+   ],
+   [
+    2462377.7,
+    272.3308540535281,
+    271.41737602604763
+   ],
+   [
+    2462406.9,
+    269.33643175605334,
+    269.8708000201495
+   ],
+   [
+    2462436.1,
+    266.6791804088157,
+    268.32431006584096
+   ],
+   [
+    2462465.3,
+    265.56226099050616,
+    266.77815526493316
+   ],
+   [
+    2462494.5,
+    265.5204135018428,
+    265.2322785176543
+   ],
+   [
+    2462501.8,
+    265.49933216895363,
+    264.84569636266104
+   ]
+  ]
+ },
+ "kshayaMonths": [
+  {
+   "startNewMoonUtc": "1963-11-16T06:50:17.584Z",
+   "sunSignAtStart": 6,
+   "sunSignAtEnd": 8
+  },
+  {
+   "startNewMoonUtc": "1983-01-14T05:07:46.469Z",
+   "sunSignAtStart": 8,
+   "sunSignAtEnd": 10
+  }
+ ]
+}
