@@ -8,7 +8,7 @@ vi.mock('@vercel/blob', () => blob);
 import { DELETE, GET } from '@/app/api/drive/charts/route';
 import { POST as upload } from '@/app/api/drive/upload-pdf/route';
 import { MAX_PDF_BYTES } from '@/lib/validation/upload';
-import { BASE, configuredEnv, getRequest, jsonRequest, sessionCookie, setEnv } from './helpers';
+import { BASE, configuredEnv, jsonRequest, setEnv } from './helpers';
 
 const PDF_BYTES = new TextEncoder().encode('%PDF-1.4\n% synthetic\n');
 
@@ -26,25 +26,21 @@ function listed(pathnames: string[]) {
 
 function uploadRequest(
   file: Blob | null,
-  opts: { filename?: string; cookie?: string; headers?: Record<string, string> } = {}
+  opts: { filename?: string; headers?: Record<string, string> } = {}
 ): NextRequest {
   const form = new FormData();
   if (file) form.append('pdf', file, 'upload.pdf');
   if (opts.filename !== undefined) form.append('filename', opts.filename);
   const headers: Record<string, string> = { host: 'localhost:3000', ...opts.headers };
-  if (opts.cookie) headers.cookie = opts.cookie;
   return new NextRequest(`${BASE}/api/drive/upload-pdf`, { method: 'POST', body: form, headers });
 }
 
-function deleteRequest(body: unknown, cookie?: string, headers: Record<string, string> = {}) {
-  return jsonRequest('/api/drive/charts', body, { method: 'DELETE', headers: { ...(cookie ? { cookie } : {}), ...headers } });
+function deleteRequest(body: unknown, headers: Record<string, string> = {}) {
+  return jsonRequest('/api/drive/charts', body, { method: 'DELETE', headers });
 }
-
-let cookie: string;
 
 beforeEach(async () => {
   configuredEnv();
-  cookie = await sessionCookie();
   blob.put.mockReset();
   blob.list.mockReset();
   blob.del.mockReset();
@@ -60,38 +56,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('drive routes: auth', () => {
-  it('return 401 without a cookie', async () => {
+describe('drive routes: public, no login', () => {
+  it('work without any auth env vars or session cookie', async () => {
+    // No AUTH_* variables are set anywhere in this suite.
+    blob.list.mockResolvedValue(listed(['pdfs/a.pdf']));
     const pdf = new Blob([PDF_BYTES], { type: 'application/pdf' });
-    for (const res of [
-      await GET(getRequest('/api/drive/charts')),
-      await upload(uploadRequest(pdf, { filename: 'kundali_A.pdf' })),
-      await DELETE(deleteRequest({ pathname: 'pdfs/a.pdf' })),
-    ]) {
-      expect(res.status).toBe(401);
-      expect(await res.json()).toEqual({ success: false, error: 'Unauthorized' });
-    }
-    expect(blob.put).not.toHaveBeenCalled();
-    expect(blob.list).not.toHaveBeenCalled();
-    expect(blob.del).not.toHaveBeenCalled();
+    expect((await GET()).status).toBe(200);
+    expect((await upload(uploadRequest(pdf, { filename: 'kundali_A.pdf' }))).status).toBe(200);
+    expect((await DELETE(deleteRequest({ pathname: 'pdfs/a.pdf' }))).status).toBe(200);
   });
 
-  it('return 503 when AUTH_SECRET is missing', async () => {
-    setEnv({ BLOB_READ_WRITE_TOKEN: 'synthetic-token' });
-    const pdf = new Blob([PDF_BYTES], { type: 'application/pdf' });
-    for (const res of [
-      await GET(getRequest('/api/drive/charts', { cookie })),
-      await upload(uploadRequest(pdf, { cookie })),
-      await DELETE(deleteRequest({ pathname: 'pdfs/a.pdf' }, cookie)),
-    ]) {
-      expect(res.status).toBe(503);
-      expect(await res.json()).toEqual({ success: false, error: 'Authentication is not configured' });
-    }
-  });
-
-  it('return 503 "Storage is not configured" after auth when the Blob token is missing', async () => {
-    configuredEnv({ BLOB_READ_WRITE_TOKEN: '' });
-    const res = await GET(getRequest('/api/drive/charts', { cookie }));
+  it('return 503 "Storage is not configured" when the Blob token is missing', async () => {
+    setEnv({ BLOB_READ_WRITE_TOKEN: '' });
+    const res = await GET();
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ success: false, error: 'Storage is not configured' });
   });
@@ -99,8 +76,8 @@ describe('drive routes: auth', () => {
   it('reject cross-origin upload and delete with 403', async () => {
     const evil = { origin: 'https://evil.example' };
     const pdf = new Blob([PDF_BYTES], { type: 'application/pdf' });
-    expect((await upload(uploadRequest(pdf, { cookie, headers: evil }))).status).toBe(403);
-    expect((await DELETE(deleteRequest({ pathname: 'pdfs/a.pdf' }, cookie, evil))).status).toBe(403);
+    expect((await upload(uploadRequest(pdf, { headers: evil }))).status).toBe(403);
+    expect((await DELETE(deleteRequest({ pathname: 'pdfs/a.pdf' }, evil))).status).toBe(403);
     expect(blob.put).not.toHaveBeenCalled();
     expect(blob.del).not.toHaveBeenCalled();
   });
@@ -109,7 +86,7 @@ describe('drive routes: auth', () => {
 describe('POST /api/drive/upload-pdf', () => {
   it('stores a valid PDF under an unguessable sanitised pathname', async () => {
     const pdf = new Blob([PDF_BYTES], { type: 'application/pdf' });
-    const res = await upload(uploadRequest(pdf, { cookie, filename: 'kundali_Synthetic Name.pdf' }));
+    const res = await upload(uploadRequest(pdf, { filename: 'kundali_Synthetic Name.pdf' }));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(blob.put).toHaveBeenCalledTimes(1);
@@ -130,7 +107,7 @@ describe('POST /api/drive/upload-pdf', () => {
 
   it('strips path traversal from the filename', async () => {
     const pdf = new Blob([PDF_BYTES], { type: 'application/pdf' });
-    const res = await upload(uploadRequest(pdf, { cookie, filename: '../../etc/passwd' }));
+    const res = await upload(uploadRequest(pdf, { filename: '../../etc/passwd' }));
     expect(res.status).toBe(200);
     expect(blob.put.mock.calls[0][0]).toMatch(/^pdfs\/passwd__[0-9a-f]{32}\.pdf$/);
   });
@@ -138,14 +115,14 @@ describe('POST /api/drive/upload-pdf', () => {
   it('rejects a file over 4 MiB with 413', async () => {
     const big = new Uint8Array(MAX_PDF_BYTES + 1);
     big.set(PDF_BYTES);
-    const res = await upload(uploadRequest(new Blob([big], { type: 'application/pdf' }), { cookie }));
+    const res = await upload(uploadRequest(new Blob([big], { type: 'application/pdf' }), {}));
     expect(res.status).toBe(413);
     expect(await res.json()).toEqual({ success: false, error: 'PDF too large (max 4 MB)' });
   });
 
   it('rejects a declared Content-Length over 4.5 MB before parsing', async () => {
     const pdf = new Blob([PDF_BYTES], { type: 'application/pdf' });
-    const res = await upload(uploadRequest(pdf, { cookie, headers: { 'content-length': '4500001' } }));
+    const res = await upload(uploadRequest(pdf, { headers: { 'content-length': '4500001' } }));
     expect(res.status).toBe(413);
   });
 
@@ -163,7 +140,7 @@ describe('POST /api/drive/upload-pdf', () => {
     const req = new NextRequest(`${BASE}/api/drive/upload-pdf`, {
       method: 'POST',
       body: stream,
-      headers: { host: 'localhost:3000', cookie, 'content-type': 'multipart/form-data; boundary=x' },
+      headers: { host: 'localhost:3000', 'content-type': 'multipart/form-data; boundary=x' },
       duplex: 'half',
     } as ConstructorParameters<typeof NextRequest>[1]);
     expect(req.headers.get('content-length')).toBeNull();
@@ -178,18 +155,18 @@ describe('POST /api/drive/upload-pdf', () => {
     ['text/plain type', new Blob([PDF_BYTES], { type: 'text/plain' })],
     ['PNG magic with pdf type', new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a])], { type: 'application/pdf' })],
   ])('rejects %s with 400', async (_label, file) => {
-    const res = await upload(uploadRequest(file, { cookie }));
+    const res = await upload(uploadRequest(file, {}));
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ success: false, error: 'File must be a PDF' });
     expect(blob.put).not.toHaveBeenCalled();
   });
 
   it('rejects a missing file and an over-long filename with 400', async () => {
-    const missing = await upload(uploadRequest(null, { cookie, filename: 'a.pdf' }));
+    const missing = await upload(uploadRequest(null, { filename: 'a.pdf' }));
     expect(missing.status).toBe(400);
     expect(await missing.json()).toEqual({ success: false, error: 'Missing PDF file' });
     const pdf = new Blob([PDF_BYTES], { type: 'application/pdf' });
-    const long = await upload(uploadRequest(pdf, { cookie, filename: 'a'.repeat(201) }));
+    const long = await upload(uploadRequest(pdf, { filename: 'a'.repeat(201) }));
     expect(long.status).toBe(400);
     expect((await long.json()).error).toMatch(/^Invalid filename: /);
   });
@@ -197,7 +174,7 @@ describe('POST /api/drive/upload-pdf', () => {
   it('hides internal Blob errors behind a generic 500', async () => {
     blob.put.mockRejectedValue(new Error('internal-detail-123'));
     const pdf = new Blob([PDF_BYTES], { type: 'application/pdf' });
-    const res = await upload(uploadRequest(pdf, { cookie }));
+    const res = await upload(uploadRequest(pdf));
     expect(res.status).toBe(500);
     const text = await res.text();
     expect(text).not.toContain('internal-detail-123');
@@ -210,7 +187,7 @@ describe('GET /api/drive/charts', () => {
     blob.list.mockResolvedValue(
       listed(['pdfs/kundali_Ravi.pdf', 'pdfs/notes.txt', 'pdfs/kundali_Ravi_Kumar__a1b2c3d4e5f60718293a4b5c6d7e8f90.pdf'])
     );
-    const res = await GET(getRequest('/api/drive/charts', { cookie }));
+    const res = await GET();
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
     const body = await res.json();
@@ -234,7 +211,7 @@ describe('GET /api/drive/charts', () => {
 
   it('hides internal list errors', async () => {
     blob.list.mockRejectedValue(new Error('internal-detail-123'));
-    const res = await GET(getRequest('/api/drive/charts', { cookie }));
+    const res = await GET();
     expect(res.status).toBe(500);
     expect(await res.text()).not.toContain('internal-detail-123');
   });
@@ -247,7 +224,7 @@ describe('DELETE /api/drive/charts', () => {
     [{ pathname: 'other/x.pdf' }],
   ])('rejects %j with 400 and never calls del', async (body) => {
     blob.list.mockResolvedValue(listed(['pdfs/x.pdf']));
-    const res = await DELETE(deleteRequest(body, cookie));
+    const res = await DELETE(deleteRequest(body));
     expect(res.status).toBe(400);
     expect((await res.json()).success).toBe(false);
     expect(blob.del).not.toHaveBeenCalled();
@@ -255,7 +232,7 @@ describe('DELETE /api/drive/charts', () => {
 
   it('returns 404 for a pathname that is not in the store', async () => {
     blob.list.mockResolvedValue(listed(['pdfs/a.pdf']));
-    const res = await DELETE(deleteRequest({ pathname: 'pdfs/b.pdf' }, cookie));
+    const res = await DELETE(deleteRequest({ pathname: 'pdfs/b.pdf' }));
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ success: false, error: 'Not found' });
     expect(blob.del).not.toHaveBeenCalled();
@@ -263,7 +240,7 @@ describe('DELETE /api/drive/charts', () => {
 
   it('deletes using the URL the store returned', async () => {
     blob.list.mockResolvedValue(listed(['pdfs/a.pdf', 'pdfs/kundali_Ravi.pdf']));
-    const res = await DELETE(deleteRequest({ pathname: 'pdfs/kundali_Ravi.pdf' }, cookie));
+    const res = await DELETE(deleteRequest({ pathname: 'pdfs/kundali_Ravi.pdf' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ success: true });
     expect(blob.del).toHaveBeenCalledWith('https://synthetic.public.blob.vercel-storage.com/pdfs/kundali_Ravi.pdf');
@@ -272,7 +249,7 @@ describe('DELETE /api/drive/charts', () => {
   it('hides internal delete errors', async () => {
     blob.list.mockResolvedValue(listed(['pdfs/a.pdf']));
     blob.del.mockRejectedValue(new Error('internal-detail-123'));
-    const res = await DELETE(deleteRequest({ pathname: 'pdfs/a.pdf' }, cookie));
+    const res = await DELETE(deleteRequest({ pathname: 'pdfs/a.pdf' }));
     expect(res.status).toBe(500);
     const text = await res.text();
     expect(text).not.toContain('internal-detail-123');

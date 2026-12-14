@@ -53,14 +53,14 @@ function load(fetchResponse: Partial<Response>) {
 }
 
 describe('service worker cache policy', () => {
-  it('uses cache v5 and precaches only /login and /manifest.json', async () => {
+  it('uses cache v6 and precaches only / and /manifest.json', async () => {
     const sw = load({});
     await sw.install();
-    expect(sw.source).toContain("const CACHE_NAME = 'telugu-astrology-v5'");
-    expect(sw.addAll).toHaveBeenCalledWith(['/login', '/manifest.json']);
+    expect(sw.source).toContain("const CACHE_NAME = 'telugu-astrology-v6'");
+    expect(sw.addAll).toHaveBeenCalledWith(['/', '/manifest.json']);
   });
 
-  it.each(['/api/drive/charts', '/api/auth/session', '/api/auth/login'])('never intercepts or caches GET %s', async (path) => {
+  it.each(['/api/drive/charts'])('never intercepts or caches GET %s', async (path) => {
     const sw = load({});
     expect((await sw.dispatch(path)).intercepted).toBe(false);
     expect(sw.put).not.toHaveBeenCalled();
@@ -84,13 +84,13 @@ describe('service worker cache policy', () => {
     ['not ok', { ok: false }],
   ])('does not cache a %s navigation response', async (_label, response) => {
     const sw = load(response);
-    expect((await sw.dispatch('/login', { mode: 'navigate' })).intercepted).toBe(true);
+    expect((await sw.dispatch('/', { mode: 'navigate' })).intercepted).toBe(true);
     expect(sw.put).not.toHaveBeenCalled();
   });
 
   it('caches an ok, non-redirected navigation response for a public page', async () => {
     const sw = load({});
-    await sw.dispatch('/login', { mode: 'navigate' });
+    await sw.dispatch('/', { mode: 'navigate' });
     expect(sw.put).toHaveBeenCalledTimes(1);
   });
 
@@ -100,7 +100,7 @@ describe('service worker cache policy', () => {
     ['dashboard root', '/dashboard', { mode: 'navigate' }],
     ['dashboard RSC fetch', '/dashboard/saved?_rsc=abc12', { mode: 'cors' }],
     ['RSC header on another path', '/', { mode: 'cors', headers: { RSC: '1' } }],
-    ['_rsc query on another path', '/login?_rsc=xyz', { mode: 'cors' }],
+    ['_rsc query on another path', '/?_rsc=xyz', { mode: 'cors' }],
   ])('never intercepts or caches a %s', async (_label, path, init) => {
     const sw = load({});
     expect((await sw.dispatch(path, init)).intercepted).toBe(false);

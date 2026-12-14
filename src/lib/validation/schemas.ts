@@ -112,12 +112,6 @@ export const matchmakingRequestSchema = z.object({
   person2Chart: chartForMatchSchema,
 });
 
-// No .email(): the message must not hint at the configured value.
-export const loginSchema = z.object({
-  email: z.string().trim().min(1).max(254),
-  password: z.string().min(1).max(256),
-});
-
 export const uploadFieldsSchema = z.object({
   filename: z.string().max(200).optional(),
 });

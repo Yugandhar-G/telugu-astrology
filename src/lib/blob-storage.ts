@@ -3,7 +3,7 @@
 // Blobs stay public (spec D7): the existing store's support for private blobs
 // cannot be verified, and the saved page opens blob URLs directly. New
 // pathnames carry 128 random bits so URLs cannot be guessed from a name.
-// Residual risks (README "Authentication"): anyone holding a URL can read that
+// Residual risks (README "Public access and saved PDFs"): anyone holding a URL can read that
 // PDF; legacy blobs keep guessable names; the CDN may serve a deleted legacy
 // blob until its cache expires.
 

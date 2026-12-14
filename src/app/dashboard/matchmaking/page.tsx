@@ -11,9 +11,8 @@ import { MatchmakingData } from '@/types/astrology';
 import { getSavedCharts } from '@/lib/storage';
 
 export default function MatchmakingPage() {
-  // The server layout and middleware already guarantee a session under
-  // /dashboard, and the charts come from this browser's localStorage, so they
-  // load on mount without waiting for client auth state. `null` = not loaded
+  // The charts come from this browser's localStorage, so they load on mount.
+  // `null` = not loaded
   // yet, which shows the loading state rather than a false "no charts".
   const [loadedCharts, setLoadedCharts] = useState<SavedChart[] | null>(null);
   const savedCharts = loadedCharts ?? [];

@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/shared/Button';
 import { Loading } from '@/components/shared/Loading';
-import { SessionExpiredNotice } from '@/components/SessionExpiredNotice';
 import { TELUGU_LABELS } from '@/lib/constants/telugu-labels';
 import {
   deleteSavedPdf,
@@ -14,12 +13,9 @@ import {
   type SavedPDF,
 } from '@/lib/drive/client';
 
-const RETURN_TO = '/dashboard/saved';
-
 export default function SavedChartsPage() {
-  // The server layout and middleware already guarantee a session under
-  // /dashboard, so the list loads on mount without waiting for client auth
-  // state; a 401 (expired session) is shown as such, never as an empty list.
+  // The list loads on mount; a failed request is shown as an error, never as
+  // an empty list.
   const [list, setList] = useState<SavedListState>(INITIAL_SAVED_LIST);
   const [actionError, setActionError] = useState<ReturnType<typeof toErrorState> | null>(null);
   const [deletingUrl, setDeletingUrl] = useState<string | null>(null);
@@ -53,7 +49,7 @@ export default function SavedChartsPage() {
     } catch (err) {
       setList({ status: 'ready', pdfs: previous });
       const state = toErrorState(err);
-      setActionError(state.sessionExpired ? state : { ...state, message: `Could not delete: ${state.message}` });
+      setActionError({ ...state, message: `Could not delete: ${state.message}` });
     } finally {
       setDeletingUrl(null);
     }
@@ -72,8 +68,7 @@ export default function SavedChartsPage() {
         <span className="font-telugu">{TELUGU_LABELS.nav.saved}</span>
       </h1>
 
-      {error?.sessionExpired && <SessionExpiredNotice returnTo={RETURN_TO} />}
-      {error && !error.sessionExpired && (
+      {error && (
         <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
           {error.message}
           {list.status === 'error' && (
