@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { POST as dashaRoute } from '@/app/api/dasha/route';
 import { POST as kundaliRoute } from '@/app/api/kundali/route';
-import { config as middlewareConfig } from '@/middleware';
 import { jsonRequest } from '../security/helpers';
 
 // Synthetic birth: Delhi, 23 Aug 1979 23:53 IST (the AstroSage example chart, minus seconds,
@@ -78,12 +77,5 @@ describe('POST /api/dasha', () => {
     const res = await dashaRoute(jsonRequest('/api/dasha', { ...example, levels: 4 }));
     expect(res.status).toBe(400);
     expect((await res.json()).error).toMatch(/^Invalid levels: /);
-  });
-
-  it('is public: the middleware matcher does not cover /api/dasha or /api/kundali', () => {
-    for (const pattern of middlewareConfig.matcher) {
-      expect(pattern.startsWith('/api/dasha')).toBe(false);
-      expect(pattern.startsWith('/api/kundali')).toBe(false);
-    }
   });
 });

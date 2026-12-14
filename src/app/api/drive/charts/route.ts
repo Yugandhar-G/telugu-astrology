@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { isSameOrigin, requireSession } from '@/lib/auth/guard';
+import { isSameOrigin } from '@/lib/same-origin';
 import { deletePDFByPathname, displayNameFromPathname, isBlobConfigured, listPDFs } from '@/lib/blob-storage';
 import { jsonError, jsonOk, parseJsonBody } from '@/lib/validation/http';
 import { deletePdfSchema } from '@/lib/validation/schemas';
@@ -7,9 +7,7 @@ import { deletePdfSchema } from '@/lib/validation/schemas';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest) {
-  const denied = await requireSession(req);
-  if (denied) return denied;
+export async function GET() {
   if (!isBlobConfigured()) return jsonError(503, 'Storage is not configured');
 
   try {
@@ -31,8 +29,6 @@ export async function GET(req: NextRequest) {
 
 /** Body `{ pathname }`; the blob URL to delete is looked up server-side. */
 export async function DELETE(req: NextRequest) {
-  const denied = await requireSession(req);
-  if (denied) return denied;
   if (!isSameOrigin(req)) return jsonError(403, 'Forbidden');
   if (!isBlobConfigured()) return jsonError(503, 'Storage is not configured');
 

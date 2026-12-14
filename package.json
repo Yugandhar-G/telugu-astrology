@@ -12,8 +12,7 @@
     "lint": "next lint --dir src --dir tests",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "auth:hash": "node scripts/dev/hash-password.mjs"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@vercel/blob": "^2.3.3",

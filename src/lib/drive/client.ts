@@ -1,7 +1,6 @@
 // Browser-side calls to the /api/drive routes (saved PDFs), with one place that
 // turns HTTP statuses into user-facing errors. Client-safe: no server imports.
 
-import { AUTH_MESSAGES } from '@/lib/auth/messages';
 
 export interface SavedPDF {
   url: string;
@@ -21,20 +20,12 @@ export class DriveError extends Error {
     this.status = status;
   }
 
-  /** The session cookie is missing or expired: retrying cannot help, logging in does. */
-  get sessionExpired(): boolean {
-    return this.status === 401;
-  }
 }
 
 export const NETWORK_ERROR = 'Could not reach the server. Check your connection and try again.';
 
-/**
- * Message for a failed drive response. The status decides first, because the
- * server's 401 body ("Unauthorized") is not useful to the owner.
- */
+/** Message for a failed drive response. The status decides first. */
 export function driveErrorMessage(status: number, bodyError: string | undefined, fallback: string): string {
-  if (status === 401) return AUTH_MESSAGES.sessionExpired.en;
   if (status === 413) return 'PDF too large (max 4 MB)';
   if (status === 503) return bodyError || 'Storage is not configured';
   return bodyError || `${fallback} (HTTP ${status})`;
@@ -108,13 +99,13 @@ export async function uploadPdf(filename: string, pdfBlob: Blob, fetchImpl: type
 export type SavedListState =
   | { status: 'loading' }
   | { status: 'ready'; pdfs: SavedPDF[] }
-  | { status: 'error'; message: string; sessionExpired: boolean };
+  | { status: 'error'; message: string };
 
 export const INITIAL_SAVED_LIST: SavedListState = { status: 'loading' };
 
 export function toErrorState(err: unknown): Extract<SavedListState, { status: 'error' }> {
-  if (err instanceof DriveError) return { status: 'error', message: err.message, sessionExpired: err.sessionExpired };
-  return { status: 'error', message: err instanceof Error ? err.message : String(err), sessionExpired: false };
+  if (err instanceof DriveError) return { status: 'error', message: err.message };
+  return { status: 'error', message: err instanceof Error ? err.message : String(err) };
 }
 
 export async function loadSavedList(fetchImpl: typeof fetch = fetch): Promise<SavedListState> {

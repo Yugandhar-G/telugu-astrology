@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { isSameOrigin, requireSession } from '@/lib/auth/guard';
+import { isSameOrigin } from '@/lib/same-origin';
 import { isBlobConfigured, uploadPDF } from '@/lib/blob-storage';
 import { jsonError, jsonOk, parseWith } from '@/lib/validation/http';
 import { uploadFieldsSchema } from '@/lib/validation/schemas';
@@ -8,8 +8,6 @@ import { MAX_UPLOAD_REQUEST_BYTES, readBodyLimited, validatePdfUpload } from '@/
 export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
-  const denied = await requireSession(req);
-  if (denied) return denied;
   if (!isSameOrigin(req)) return jsonError(403, 'Forbidden');
   if (!isBlobConfigured()) return jsonError(503, 'Storage is not configured');
 

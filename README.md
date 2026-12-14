@@ -56,7 +56,7 @@ A free, open-architecture **Telugu astrology web application** featuring daily P
 - **npm** or **yarn**
 - **Git** for version control
 - **Vercel account** with a Blob store (free tier — provides `BLOB_READ_WRITE_TOKEN`)
-- The four auth variables described in [Authentication](#-authentication)
+- No login is needed: the app is public (see [Public access](#-public-access-and-saved-pdfs))
 
 ### Installation
 
@@ -67,8 +67,8 @@ npm install
 # Copy environment template
 cp .env.example .env.local
 
-# Edit .env.local: set AUTH_SECRET, AUTH_EMAIL, AUTH_PASSWORD_HASH
-# (see Authentication below) and BLOB_READ_WRITE_TOKEN.
+# Edit .env.local: set BLOB_READ_WRITE_TOKEN (only needed to save PDFs).
+# No login or auth variables are needed.
 # Then run development server
 npm run dev
 ```
@@ -88,15 +88,14 @@ telugu-astrology-app/
 │
 ├── src/
 │   ├── app/                       # Next.js App Router (pages + api/ routes)
-│   ├── middleware.ts              # Session gate for /dashboard and /api/drive
 │   ├── components/                # React components
 │   ├── hooks/                     # Custom React hooks
-│   ├── lib/                       # Astronomy, auth/, validation/, blob storage
+│   ├── lib/                       # Astronomy, validation/, blob storage
 │   ├── context/                   # React contexts
 │   └── types/                     # TypeScript types
 │
 ├── tests/                         # Vitest tests
-├── scripts/dev/                   # Dev-only scripts (auth:hash, Lagnam check)
+├── scripts/dev/                   # Dev-only scripts (Lagnam check)
 ├── .env.local                     # Secrets (not committed)
 ├── .env.example                   # Template (placeholders only)
 ├── next.config.mjs                # Next.js config
@@ -242,7 +241,7 @@ a line of text, so the PDF always says which one was used.
 options above) and `dashaLevels` (`1`, `2` or `3`; default `2`). The response
 now also contains `birthUtc` and `dasha`.
 
-`POST /api/dasha` is a public calculator (no login, like the other
+`POST /api/dasha` is a public calculator (like the other
 calculators):
 
 ```bash
@@ -310,68 +309,25 @@ commands (after `npm ci`) on every push and pull request, on Node 22.
 
 ---
 
-## 🔑 Authentication
+## 🌐 Public access and saved PDFs
 
-The app has one owner account. Credentials live only in server environment
-variables; the browser never sees them. A successful login sets a signed,
-`HttpOnly`, `SameSite=Lax` cookie (`ta_session`, `Secure` in production) that
-lasts 7 days. Middleware and every protected route handler verify it.
+The app has **no login**. Anyone who has the link can open every page,
+including the saved charts page, and can save, list and delete saved PDFs.
+There are no auth environment variables; the only one the app uses is
+`BLOB_READ_WRITE_TOKEN` (for saved PDFs).
 
-### Environment variables
-
-| Variable | Meaning | How to generate |
+| Variable | Meaning | How to get it |
 |---|---|---|
-| `AUTH_SECRET` | Signs session cookies. At least 32 characters. | `openssl rand -base64 48` or `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
-| `AUTH_EMAIL` | The owner's login email (case and surrounding spaces are ignored). | Your email address |
-| `AUTH_PASSWORD_HASH` | scrypt hash of the owner's password. Preferred. | `npm run -s auth:hash` (prompts with hidden input, or reads stdin; never pass the password as an argument) |
-| `AUTH_PASSWORD` | Plaintext fallback. Ignored when `AUTH_PASSWORD_HASH` is set. | Only if you cannot use the hash |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for saved PDFs. | Provisioned by the Blob store |
 
-Set them yourself in Vercel: **Project Settings → Environment Variables**, for
-**Production** and **Preview**, then **redeploy** (env changes apply only to new
-deployments). For local development put them in `.env.local`.
+Without `BLOB_READ_WRITE_TOKEN`, the drive routes return 503
+`Storage is not configured`; the calculators still work. `/` redirects to
+`/dashboard/panchang`. The old `/login` and `/signup` pages and
+`/api/auth/*` routes were removed.
 
-The earlier versions of this app had a hardcoded credential in the client code.
-It is still in Git history, so treat it as compromised: choose a new password,
-and change it anywhere else it was reused.
-
-### When the variables are missing
-
-The build does not need them. At runtime the app fails closed: the login page
-shows "Login is not configured on this server" (in Telugu and English),
-`POST /api/auth/login` returns 503 `Authentication is not configured`,
-dashboard pages redirect to `/login`, and `/api/drive/*` returns 503. Without
-`BLOB_READ_WRITE_TOKEN`, the drive routes return 503 `Storage is not configured`
-after the login check.
-
-### Sessions and logout
-
-- Rotating `AUTH_SECRET` (and redeploying) logs out every session.
-- Logout clears the cookie in that browser only. A copied cookie stays valid
-  until it expires (7 days) unless `AUTH_SECRET` is rotated.
-
-### Login throttling (limits)
-
-Each login attempt is counted per IP before the password is checked, so
-parallel requests cannot slip past the limit. After 5 attempts from one IP
-within 15 minutes, further logins (even with the right password) return 429 with
-`Retry-After` until the window ends; a successful login clears the counter. The
-counter is in memory per serverless
-instance: it resets on cold start, is not shared between instances, and can be
-bypassed by rotating IPs. The real defence is a strong password and the scrypt
-hash cost.
-
-### Public and private routes
-
-- Private (login required): all `/dashboard/*` pages and `/api/drive/*`
-  (upload, list, delete saved PDFs).
-- Public: `/login`, `/signup` (static notice), `/api/auth/*`, and the stateless
-  calculators `/api/panchang`, `/api/kundali`, `/api/dasha`,
-  `/api/matchmaking`, `/api/timezone` (no stored data; inputs validated with
-  zod). To make a
-  calculator private, add its prefix to `PROTECTED_API_PREFIXES` and to the
-  `matcher` in `src/middleware.ts`.
-- `/` redirects to the dashboard or to the login page.
+State-changing drive routes (upload, delete) still reject requests whose
+`Origin` header is from another site (403), and inputs and PDF uploads are
+still validated.
 
 ### Saved PDFs (Vercel Blob): residual risks
 
@@ -382,7 +338,8 @@ hash cost.
   them if that matters; there is no automatic migration.
 - After deleting a legacy PDF, the CDN may keep serving it for up to 30 days
   (new uploads use a 60-second cache).
-- A private store behind an authenticated proxy route would remove these risks;
+- Anyone with the link can list saved PDFs, which reveals their URLs, and can delete them.
+- A private store behind a server proxy route would remove these risks;
   it is not implemented.
 
 ---
@@ -391,9 +348,8 @@ hash cost.
 
 - [x] **Secrets**: Store tokens in `.env.local` / Vercel env vars (never in code)
 - [x] **HTTPS**: Vercel auto-enables SSL
-- [x] **Authentication**: Server-side login, signed `HttpOnly` session cookie, middleware + route checks
+- [x] **Same-origin check**: upload and delete reject cross-site `Origin` headers (the app itself is public, with no login)
 - [x] **Input Validation**: zod schemas on every `/api` route; PDF uploads checked for type, magic bytes and size
-- [x] **Login throttling**: 5 attempts / 15 min per IP (counted before the password check, cleared on success), in memory per instance (see limits above)
 - [ ] **Rate Limiting**: Calculator APIs are not rate limited
 - [ ] **GDPR**: Implement data deletion & privacy policy
 

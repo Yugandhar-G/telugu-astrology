@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Inter, Noto_Sans_Telugu } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
-import { AuthProvider } from '@/context/AuthContext';
 import { AppProvider } from '@/context/AppContext';
 import { Navigation } from '@/components/Navigation';
 
@@ -32,12 +31,10 @@ export default function RootLayout({
   return (
     <html lang="te" className={`${inter.variable} ${notoSansTelugu.variable}`}>
       <body className={inter.className}>
-        <AuthProvider>
-          <AppProvider>
-            <Navigation />
-            <main className="min-h-screen bg-gray-50">{children}</main>
-          </AppProvider>
-        </AuthProvider>
+        <AppProvider>
+          <Navigation />
+          <main className="min-h-screen bg-gray-50">{children}</main>
+        </AppProvider>
         <Script id="service-worker-register" strategy="afterInteractive">
           {`if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/serviceWorker.js')
